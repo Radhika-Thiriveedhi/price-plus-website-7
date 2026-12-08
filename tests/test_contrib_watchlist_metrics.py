@@ -18,3 +18,14 @@ def test_notification_unread_counter_after_drop_alert(sample_world):
     assert cust.unread_notifications_count == 0
     upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 62.0, sample_world["owner"].id)
     assert cust.unread_notifications_count >= 1
+
+
+def test_watchlist_alert_respects_user_preference_opt_out(sample_world):
+    from app.services.price_service import upsert_shop_price
+
+    cust1 = sample_world["cust1"]
+    cust1.customer_profile.notify_price_drops = False
+    add_or_update_watchlist(cust1.id, sample_world["var_1kg"].id, target_price=70.0)
+    before = cust1.unread_notifications_count
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 55.0, sample_world["owner"].id)
+    assert cust1.unread_notifications_count == before
