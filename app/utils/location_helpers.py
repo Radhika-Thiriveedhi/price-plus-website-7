@@ -34,3 +34,26 @@ def matches_area(shop, area_query: str) -> bool:
         filter(None, [shop.neighborhood, shop.city, shop.pincode, shop.address_line])
     ).lower()
     return needle in haystack
+
+
+
+def validate_coordinates(lat, lon) -> bool:
+    """Return True if lat/lon represent finite WGS84 coordinates."""
+    if lat is None or lon is None:
+        return False
+    try:
+        lat_f, lon_f = float(lat), float(lon)
+    except (TypeError, ValueError):
+        return False
+    return -90.0 <= lat_f <= 90.0 and -180.0 <= lon_f <= 180.0
+
+
+def sort_shops_by_distance(shops: list, origin_lat: float, origin_lon: float) -> list:
+    """Sort shops having valid coordinates by Haversine km from origin."""
+    enriched = []
+    for shop in shops:
+        if validate_coordinates(shop.latitude, shop.longitude):
+            dist = haversine_km(origin_lat, origin_lon, shop.latitude, shop.longitude)
+            enriched.append((dist, shop))
+    enriched.sort(key=lambda pair: pair[0])
+    return [{"shop": s, "distance_km": d} for d, s in enriched]
