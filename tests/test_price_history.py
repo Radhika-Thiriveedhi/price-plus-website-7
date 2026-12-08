@@ -44,3 +44,14 @@ def test_price_history_trend_window_and_shop_filter(client, sample_world):
     assert recent_only["stats"]["count"] == 1
     assert recent_only["stats"]["min_price"] == 64.0
     assert recent_only["stats"]["latest_direction"] == "down"
+
+
+
+def test_price_history_trend_route_and_csv_export(client, sample_world):
+    v = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 65.0, sample_world["owner"].id)
+    assert client.get(f"/price-history/{v.id}/trend").status_code == 200
+    exp = client.get(f"/price-history/{v.id}/export")
+    assert exp.status_code == 200
+    assert b"Recorded Date" in exp.data
+    assert client.get("/price-history/999999/data").status_code == 404
