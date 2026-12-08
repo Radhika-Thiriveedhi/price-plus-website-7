@@ -16,3 +16,11 @@ def test_shop_neighborhoods_json_endpoint(client, sample_world):
     payload = res.get_json()
     assert payload["total_areas"] == 3
     assert payload["neighborhoods"]["Indiranagar"] == 1
+
+
+def test_missing_shop_and_unauthorized_edit_responses(client, sample_world):
+    from tests.conftest import login_as
+
+    assert client.get("/shops/999999").status_code == 404
+    login_as(client, "cust1@test.local")
+    assert client.get(f"/shops/{sample_world['shop_a'].id}/edit").status_code == 403
