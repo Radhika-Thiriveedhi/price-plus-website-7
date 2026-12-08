@@ -55,13 +55,13 @@ def run_smoke_verification() -> dict:
         upsert_shop_price(shop.id, var.id, 65.0, owner.id)
 
         client = app.test_client()
-        for path in ("/", "/health", "/api/stats", "/products/", "/shops/", "/prices/", f"/compare/{var.id}/api"):
+        for path in ("/", "/health", "/api/stats", "/products/", "/shops/", "/prices/", "/cheapest-shops", f"/compare/{var.id}/api"):
             res = client.get(path)
             assert res.status_code == 200, f"Unexpected {res.status_code} on {path}"
             assert res.headers.get("X-Content-Type-Options") == "nosniff"
         assert client.get("/media/product_images/../../config.py").status_code == 404
         assert client.get("/admin/users", follow_redirects=False).status_code == 302
-        return {"status": "ok", "checked_routes": 7, "variant_id": var.id}
+        return {"status": "ok", "checked_routes": 8, "variant_id": var.id}
 
 
 if __name__ == "__main__":
