@@ -25,3 +25,11 @@ def test_prices_api_freshness_tier_filters(client, sample_world):
     stale_res = client.get("/prices/api/list?freshness=stale")
     assert recent_res.get_json()["count"] == 1
     assert stale_res.get_json()["count"] == 1
+
+
+def test_prices_directory_html_filter_by_shop(client, sample_world):
+    sa = sample_world["shop_a"]
+    upsert_shop_price(sa.id, sample_world["var_1kg"].id, 67.0, sample_world["owner"].id)
+    res = client.get(f"/prices/?shop_id={sa.id}")
+    assert res.status_code == 200
+    assert b"Shop A" in res.data
