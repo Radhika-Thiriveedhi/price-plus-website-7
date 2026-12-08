@@ -245,3 +245,29 @@ def review_price_report(
     )
     db.session.commit()
     return report
+
+
+
+def get_top_community_contributors(limit: int = 10) -> list:
+    """Return top active customer contributors ranked by trust score and approved reports."""
+    from app.models.customer_profile import CustomerProfile
+
+    profiles = (
+        CustomerProfile.query.order_by(
+            CustomerProfile.trust_score.desc(),
+            CustomerProfile.reports_approved_count.desc(),
+        )
+        .limit(max(1, int(limit)))
+        .all()
+    )
+    return [
+        {
+            "user_id": p.user_id,
+            "full_name": p.user.full_name if p.user else "Shopper",
+            "neighborhood": p.neighborhood or "Bengaluru",
+            "trust_score": p.trust_score,
+            "approved_reports": p.reports_approved_count,
+        }
+        for p in profiles
+        if p.user and p.user.is_active
+    ]
