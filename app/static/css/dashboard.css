@@ -51,3 +51,8 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+
+.pp-stat-card:hover {
+  box-shadow: var(--pp-shadow-md);
+}

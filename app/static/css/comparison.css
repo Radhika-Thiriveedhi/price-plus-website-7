@@ -41,3 +41,8 @@
   border: 1px solid #E5CFC3;
   border-radius: var(--pp-radius);
 }
+
+
+.pp-table tbody tr:hover {
+  background-color: #F7F4EC;
+}
