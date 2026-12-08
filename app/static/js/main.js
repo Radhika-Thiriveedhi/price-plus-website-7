@@ -32,3 +32,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+
+window.PricePulseUI = {
+  bindTextFilter(inputEl, rowSelector) {
+    if (!inputEl) return;
+    const rows = document.querySelectorAll(rowSelector);
+    inputEl.addEventListener("input", () => {
+      const term = inputEl.value.trim().toLowerCase();
+      rows.forEach((row) => {
+        const text = (row.textContent || "").toLowerCase();
+        row.style.display = text.includes(term) ? "" : "none";
+      });
+    });
+  },
+};
