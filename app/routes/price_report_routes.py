@@ -7,7 +7,7 @@ from app.models.price_report import PriceReport
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
 from app.models.shop import Shop
-from app.services.verification_service import cast_vote, submit_price_report
+from app.services.verification_service import cast_vote, get_report_status_breakdown, submit_price_report
 from app.utils.date_helpers import get_price_freshness
 from app.utils.route_helpers import annotate_price_reports, get_active_variants, get_approved_shops, prefill_shop_variant_select, query_filtered_price_reports
 
@@ -122,3 +122,10 @@ def api_report_list():
             ],
         }
     )
+
+
+
+@price_report_bp.route("/api/summary")
+def api_report_summary():
+    breakdown = get_report_status_breakdown()
+    return jsonify({"status": "ok", "breakdown": breakdown, "total": sum(breakdown.values())})

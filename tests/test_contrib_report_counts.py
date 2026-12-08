@@ -13,3 +13,10 @@ def test_report_status_breakdown_counts(sample_world):
     breakdown = get_report_status_breakdown()
     assert breakdown["pending"] == 1
     assert breakdown["approved"] == 1
+
+
+def test_report_summary_json_api(client, sample_world):
+    submit_price_report(sample_world["shop_a"].id, sample_world["var_1kg"].id, sample_world["cust1"].id, 61.0)
+    res = client.get("/price-reports/api/summary")
+    assert res.status_code == 200
+    assert res.get_json()["total"] == 1
