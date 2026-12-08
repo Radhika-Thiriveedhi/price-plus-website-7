@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, current_app, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, abort, current_app, jsonify, redirect, render_template, request, send_file, url_for
 from flask_login import current_user
 
 from app.models.product import Product
@@ -82,4 +82,28 @@ def cheapest_shops():
         selected_category=category_id,
         area=area,
         query=query,
+    )
+
+
+
+@comparison_bp.route("/compare/<int:variant_id>/api")
+def compare_variant_api(variant_id: int):
+    comp = get_variant_comparison(
+        variant_id,
+        area_filter=(request.args.get("area") or "").strip(),
+        sort_by=request.args.get("sort", "price_asc"),
+    )
+    if not comp:
+        return jsonify({"error": "Variant not found"}), 404
+    return jsonify(
+        {
+            "variant_id": variant_id,
+            "variant_label": comp["variant"].full_label,
+            "lowest_price": comp["lowest_row"]["price"] if comp["lowest_row"] else None,
+            "average_price": comp["average_price"],
+            "max_savings": comp["max_savings"],
+            "savings_percent": comp["savings_percent"],
+            "eligible_count": len(comp["eligible_rows"]),
+            "excluded_count": len(comp["excluded_rows"]),
+        }
     )
