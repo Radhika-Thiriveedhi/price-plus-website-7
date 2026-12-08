@@ -30,3 +30,19 @@ def test_watchlist_and_price_drop_notification(client, sample_world):
     upsert_shop_price(shop_a.id, var_1kg.id, 60.0, owner.id)
     notes = Notification.query.filter_by(user_id=cust1.id, notification_type="price_drop").all()
     assert len(notes) >= 1
+
+
+
+def test_quick_toggle_and_remove_watchlist_item(client, sample_world):
+    cust = sample_world["cust2"]
+    var_1kg = sample_world["var_1kg"]
+    login_as(client, "cust2@test.local")
+
+    res_on = client.post(f"/watchlist/quick-toggle/{var_1kg.id}", follow_redirects=True)
+    assert res_on.status_code == 200
+    wl = Watchlist.query.filter_by(user_id=cust.id, variant_id=var_1kg.id).first()
+    assert wl is not None
+
+    rem = client.post(f"/watchlist/{wl.id}/remove", follow_redirects=True)
+    assert rem.status_code == 200
+    assert Watchlist.query.filter_by(user_id=cust.id, variant_id=var_1kg.id).count() == 0
