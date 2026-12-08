@@ -2,6 +2,7 @@ from flask import Blueprint, abort, current_app, jsonify, render_template, reque
 
 from app.utils.route_helpers import get_approved_shops
 from app.services.price_history_service import (
+    get_recent_price_drops,
     export_price_history_csv,
     get_variant_price_history,
 )
@@ -63,3 +64,12 @@ def export_history(variant_id: int):
         abort(404)
     filepath, filename = res
     return send_file(filepath, as_attachment=True, download_name=filename)
+
+
+
+@price_history_bp.route("/api/recent-drops")
+def recent_drops_api():
+    days = request.args.get("days", default=30, type=int)
+    limit = request.args.get("limit", default=10, type=int)
+    drops = get_recent_price_drops(days=days, limit=limit)
+    return jsonify({"count": len(drops), "drops": drops})
