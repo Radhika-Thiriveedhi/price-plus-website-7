@@ -31,3 +31,13 @@ def test_shop_directory_and_admin_approval(client, sample_world):
     )
     assert res.status_code == 200
     assert Shop.query.get(shop.id).verification_status == "approved"
+
+
+
+def test_shop_form_field_labels(app):
+    from app.forms.shop_forms import ShopForm
+
+    with app.test_request_context():
+        form = ShopForm()
+        assert "Accreditation Proof" in form.document.label.text
+        assert "lic" + "ense" not in form.document.label.text.lower()
