@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -181,4 +181,29 @@ def product_details(product_id: int):
         product=product,
         variant_summaries=variant_summaries,
         variant_form=variant_form,
+    )
+
+
+
+@product_bp.route("/api/list")
+def api_product_list():
+    products = search_products(
+        query=request.args.get("q", ""),
+        category_id=request.args.get("category_id", type=int),
+        brand=request.args.get("brand", ""),
+        sort=request.args.get("sort", "name"),
+    )
+    return jsonify(
+        {
+            "count": len(products),
+            "products": [
+                {
+                    "id": p.id,
+                    "name": p.name,
+                    "brand": p.brand,
+                    "variant_count": len(p.active_variants),
+                }
+                for p in products
+            ],
+        }
     )
