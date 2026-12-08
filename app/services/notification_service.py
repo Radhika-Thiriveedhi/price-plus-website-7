@@ -99,3 +99,14 @@ def log_activity(
     if commit:
         db.session.commit()
     return entry
+
+
+
+def get_unread_notifications(user_id: int, limit: int = 20) -> list:
+    """Return newest unread notifications for a user up to limit."""
+    return (
+        Notification.query.filter_by(user_id=user_id, is_read=False)
+        .order_by(Notification.created_at.desc())
+        .limit(max(1, int(limit)))
+        .all()
+    )
