@@ -1,0 +1,13 @@
+[project]
+name = "pricepulse"
+version = "1.2.0"
+description = "Community-driven local shop price comparison and freshness ledger."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
