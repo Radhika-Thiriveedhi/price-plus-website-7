@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_price_currency_notes %}
 {% block title %}Update Price | PricePulse{% endblock %}
 
 {% block content %}
@@ -13,24 +14,7 @@
         <form method="post">
           {{ form.hidden_tag() }}
           <div class="d-none">{{ form.shop_id() }}{{ form.variant_id() }}</div>
-          <div class="row g-3 mb-3">
-            <div class="col-md-7">
-              {{ form.current_price.label(class="form-label small fw-semibold") }}
-              {{ form.current_price(class="form-control") }}
-            </div>
-            <div class="col-md-5">
-              {{ form.currency.label(class="form-label small fw-semibold") }}
-              {{ form.currency(class="form-select") }}
-            </div>
-          </div>
-          <div class="mb-3">
-            {{ form.notes.label(class="form-label small fw-semibold") }}
-            {{ form.notes(class="form-control") }}
-          </div>
-          <div class="form-check mb-4">
-            {{ form.in_stock(class="form-check-input") }}
-            {{ form.in_stock.label(class="form-check-label small") }}
-          </div>
+          {{ render_price_currency_notes(form) }}
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Save New Price</button>
             <a href="{{ url_for('shop.shop_products', shop_id=listing.shop_id) }}" class="btn btn-warm">Cancel</a>

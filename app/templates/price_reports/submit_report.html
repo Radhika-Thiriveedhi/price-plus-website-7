@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_field, render_shop_variant_pickers %}
 {% block title %}Submit Community Price Report | PricePulse{% endblock %}
 
 {% block content %}
@@ -13,25 +14,10 @@
         </p>
 
         <form method="post" enctype="multipart/form-data">
-          {{ form.hidden_tag() }}
-          <div class="mb-3">
-            {{ form.shop_id.label(class="form-label small fw-semibold") }}
-            {{ form.shop_id(class="form-select") }}
-          </div>
-          <div class="mb-3">
-            {{ form.variant_id.label(class="form-label small fw-semibold") }}
-            {{ form.variant_id(class="form-select") }}
-          </div>
+          {{ render_shop_variant_pickers(form) }}
           <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              {{ form.reported_price.label(class="form-label small fw-semibold") }}
-              {{ form.reported_price(class="form-control", placeholder="e.g., 62.00") }}
-              {% for err in form.reported_price.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.observed_date.label(class="form-label small fw-semibold") }}
-              {{ form.observed_date(class="form-control") }}
-            </div>
+            {{ render_field(form.reported_price, "col-md-6", "e.g., 62.00") }}
+            {{ render_field(form.observed_date, "col-md-6") }}
           </div>
           <div class="mb-3">
             {{ form.evidence_image.label(class="form-label small fw-semibold") }}
