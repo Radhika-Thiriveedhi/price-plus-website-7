@@ -71,6 +71,15 @@ def create_app(config_name: str = "default") -> Flask:
     def not_found(_error):
         return render_template("errors/404.html"), 404
 
+    @flask_app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        return response
+
     @flask_app.errorhandler(500)
     def server_error(_error):
         db.session.rollback()
