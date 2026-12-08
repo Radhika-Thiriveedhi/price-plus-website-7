@@ -38,7 +38,7 @@ def users():
 @admin_bp.route("/users/<int:user_id>/toggle-active", methods=["POST"])
 @admin_required
 def toggle_user_active(user_id: int):
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     if user.id == current_user.id:
         flash("You cannot deactivate your own admin account.", "warning")
         return redirect(url_for("admin.users"))
@@ -58,7 +58,7 @@ def toggle_user_active(user_id: int):
 @admin_bp.route("/users/<int:user_id>/role", methods=["POST"])
 @admin_required
 def update_user_role(user_id: int):
-    user = User.query.get_or_404(user_id)
+    user = db.get_or_404(User, user_id)
     new_role = request.form.get("role", "")
     if new_role not in ALL_ROLES:
         flash("Invalid role selected.", "danger")
@@ -92,7 +92,7 @@ def shops():
 @admin_bp.route("/shops/<int:shop_id>/status", methods=["POST"])
 @admin_required
 def shop_status(shop_id: int):
-    shop = Shop.query.get_or_404(shop_id)
+    shop = db.get_or_404(Shop, shop_id)
     new_status = request.form.get("status", "")
     reason = request.form.get("reason", "")
     if new_status not in {"approved", "rejected", "pending", "suspended"}:
@@ -113,7 +113,7 @@ def products():
 @admin_bp.route("/products/<int:product_id>/toggle", methods=["POST"])
 @admin_required
 def toggle_product(product_id: int):
-    product = Product.query.get_or_404(product_id)
+    product = db.get_or_404(Product, product_id)
     product.is_active = not product.is_active
     log_activity(
         current_user.id,
@@ -160,7 +160,7 @@ def categories():
 @admin_bp.route("/categories/<int:category_id>/toggle", methods=["POST"])
 @admin_required
 def toggle_category(category_id: int):
-    cat = Category.query.get_or_404(category_id)
+    cat = db.get_or_404(Category, category_id)
     cat.is_active = not cat.is_active
     db.session.commit()
     flash(f"Category '{cat.name}' status updated.", "info")
