@@ -26,3 +26,11 @@ def test_constants_and_form_validators(app):
         rform.shop_id.choices = [(1, "Test Shop")]
         rform.variant_id.choices = [(1, "Test Variant")]
         assert rform.validate() is False
+
+
+def test_product_form_quantity_boundaries(app):
+    from app.forms.product_forms import ProductVariantForm
+
+    with app.test_request_context():
+        vform = ProductVariantForm(variant_name="X", quantity_value=-5.0, unit="kg", packaging_type="Pouch")
+        assert vform.validate() is False
