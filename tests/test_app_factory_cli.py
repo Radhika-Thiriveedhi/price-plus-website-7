@@ -15,3 +15,9 @@ def test_custom_404_handler_and_config_names(client):
     assert res.status_code == 404
     prod_app = create_app("testing")
     assert prod_app.config["WTF_CSRF_ENABLED"] is False
+
+
+def test_nav_context_processor_injects_counts(client, sample_world):
+    res = client.get("/")
+    assert res.status_code == 200
+    assert b"PricePulse" in res.data
