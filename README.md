@@ -36,10 +36,11 @@ Open `http://127.0.0.1:5000` in your browser. On first startup, `instance/pricep
 - **Shop Owner**: `lakshmi@pricepulse.local` / `owner123`
 - **Administrator**: `admin@pricepulse.local` / `admin123`
 
-## Running Tests
+## Running Tests & Quality Gates
 
 ```bash
-pytest -v
+python -m pytest -v
+python scripts/check_quality.py
 ```
 
 
