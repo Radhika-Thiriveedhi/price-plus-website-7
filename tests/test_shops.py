@@ -1,3 +1,4 @@
+from extensions import db
 from app.models.shop import Shop
 from tests.conftest import login_as
 
@@ -30,7 +31,7 @@ def test_shop_directory_and_admin_approval(client, sample_world):
         follow_redirects=True,
     )
     assert res.status_code == 200
-    assert Shop.query.get(shop.id).verification_status == "approved"
+    assert db.session.get(Shop, shop.id).verification_status == "approved"
 
 
 
