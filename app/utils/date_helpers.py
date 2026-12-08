@@ -117,3 +117,13 @@ def summarize_freshness_tiers(timestamps: list, now=None) -> dict:
         summary[tier] = summary.get(tier, 0) + 1
         summary["total"] += 1
     return summary
+
+
+
+def is_within_days(dt, days: int, reference=None) -> bool:
+    """Return True when timestamp falls within the given number of days."""
+    if dt is None:
+        return False
+    clean = normalize_dt(dt)
+    ref = normalize_dt(reference) if reference is not None else utcnow()
+    return max(0, (ref - clean).days) <= max(0, int(days))
