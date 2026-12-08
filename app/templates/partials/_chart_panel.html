@@ -1,0 +1,17 @@
+<div class="pp-chart-wrap mb-4">
+  {% if show_legend %}
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold mb-0">Price Trend Over Time</h2>
+      <div class="d-flex flex-wrap gap-2 small">
+        {% for s in series %}
+          <span class="pp-badge badge-source-owner">{{ s.shop_name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+  <canvas id="priceHistoryCanvas" class="pp-chart-canvas"></canvas>
+  <div id="priceHistoryTooltip" class="pp-chart-tooltip"></div>
+</div>
+<script id="priceHistoryChartData" type="application/json">
+  {{ {"series": series, "currencySymbol": "₹"} | tojson }}
+</script>

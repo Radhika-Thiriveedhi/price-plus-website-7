@@ -1,0 +1,53 @@
+{% macro render_field(field, col_class="col-12", placeholder="", rows=None, is_select=False) %}
+<div class="{{ col_class }}">
+  {{ field.label(class="form-label small fw-semibold") }}
+  {% if is_select %}
+    {{ field(class="form-select") }}
+  {% elif rows %}
+    {{ field(class="form-control", rows=rows, placeholder=placeholder) }}
+  {% elif placeholder %}
+    {{ field(class="form-control", placeholder=placeholder) }}
+  {% else %}
+    {{ field(class="form-control") }}
+  {% endif %}
+  {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro render_password_pair(password_field, confirm_field, col_class="col-md-6") %}
+{{ render_field(password_field, col_class) }}
+{{ render_field(confirm_field, col_class) }}
+{% endmacro %}
+
+{% macro render_location_trio(neighborhood_field, city_field, pincode_field, neigh_ph="Indiranagar, Jayanagar...") %}
+{{ render_field(neighborhood_field, "col-md-4", neigh_ph) }}
+{{ render_field(city_field, "col-md-4") }}
+{{ render_field(pincode_field, "col-md-4", "560034") }}
+{% endmacro %}
+
+{% macro render_shop_variant_pickers(form) %}
+{{ form.hidden_tag() }}
+<div class="mb-3">
+  {{ form.shop_id.label(class="form-label small fw-semibold") }}
+  {{ form.shop_id(class="form-select") }}
+</div>
+<div class="mb-3">
+  {{ form.variant_id.label(class="form-label small fw-semibold") }}
+  {{ form.variant_id(class="form-select") }}
+</div>
+{% endmacro %}
+
+{% macro render_price_currency_notes(form, show_submit=True) %}
+<div class="row g-3 mb-3">
+  {{ render_field(form.current_price, "col-md-7", "e.g., 65.00") }}
+  {{ render_field(form.currency, "col-md-5", is_select=True) }}
+</div>
+<div class="mb-3">
+  {{ form.notes.label(class="form-label small fw-semibold") }}
+  {{ form.notes(class="form-control", placeholder="e.g., New harvest batch or weekend shelf discount") }}
+</div>
+<div class="form-check mb-4">
+  {{ form.in_stock(class="form-check-input") }}
+  {{ form.in_stock.label(class="form-check-label small") }}
+</div>
+{% endmacro %}
