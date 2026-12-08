@@ -107,3 +107,30 @@ def compare_variant_api(variant_id: int):
             "excluded_count": len(comp["excluded_rows"]),
         }
     )
+
+
+
+@comparison_bp.route("/cheapest-shops/api")
+def cheapest_shops_api():
+    deals = get_cheapest_deals(
+        category_id=request.args.get("category_id", type=int),
+        area=(request.args.get("area") or "").strip() or None,
+        query=(request.args.get("q") or "").strip() or None,
+        limit=40,
+    )
+    return jsonify(
+        {
+            "count": len(deals),
+            "deals": [
+                {
+                    "variant_id": d["variant"].id,
+                    "product": d["product"].display_title,
+                    "variant": d["variant"].variant_name,
+                    "lowest_shop": d["lowest"]["shop"].name,
+                    "lowest_price": d["lowest"]["price"],
+                    "max_savings": d["max_savings"],
+                }
+                for d in deals
+            ],
+        }
+    )
