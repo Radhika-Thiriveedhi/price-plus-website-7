@@ -8,6 +8,7 @@ from app.models.product import Product
 from app.models.product_variant import ProductVariant
 from app.models.shop import Shop
 from app.models.shop_product import ShopProduct
+from app.services.price_service import get_verified_active_listings
 from app.utils.currency import calculate_unit_price, format_currency
 from app.utils.date_helpers import get_price_freshness
 from app.utils.location_helpers import matches_area
@@ -159,18 +160,7 @@ def get_variant_comparison(
         for ov in variant.product.active_variants:
             if ov.id == variant.id:
                 continue
-            ov_listings = (
-                ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
-                .filter(
-                    ShopProduct.variant_id == ov.id,
-                    ShopProduct.is_active.is_(True),
-                    ShopProduct.in_stock.is_(True),
-                    ShopProduct.verification_status == "verified",
-                    Shop.is_active.is_(True),
-                    Shop.verification_status == "approved",
-                )
-                .all()
-            )
+            ov_listings = get_verified_active_listings(ov.id)
             ov_eligible = [
                 sp for sp in ov_listings if not get_price_freshness(sp.last_updated_at)["is_stale"]
             ]

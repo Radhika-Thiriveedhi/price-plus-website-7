@@ -35,3 +35,16 @@ def test_owner_price_creation_and_update_logs_history(client, sample_world):
     assert len(histories) == 2
     assert histories[-1].price == 62.0
     assert histories[-1].price_change == -3.0
+
+
+
+def test_verified_active_listings_filters_out_of_stock(sample_world):
+    from app.services.price_service import get_verified_active_listings, upsert_shop_price
+
+    owner = sample_world["owner"]
+    var_1kg = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, var_1kg.id, 64.0, owner.id, in_stock=True)
+    upsert_shop_price(sample_world["shop_b"].id, var_1kg.id, 61.0, owner.id, in_stock=False)
+    active = get_verified_active_listings(var_1kg.id)
+    assert len(active) == 1
+    assert active[0].shop_id == sample_world["shop_a"].id

@@ -4,9 +4,8 @@ from extensions import db
 from app.models.category import Category
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
-from app.models.shop import Shop
-from app.models.shop_product import ShopProduct
 from app.services.notification_service import log_activity
+from app.services.price_service import get_verified_active_listings
 from app.utils.date_helpers import get_price_freshness
 from app.utils.location_helpers import slugify
 from app.utils.validators import sanitize_search_query, save_uploaded_file
@@ -131,18 +130,7 @@ def get_product_variant_summaries(product: Product) -> list:
     """Return each active variant of a product with its lowest eligible verified price."""
     summaries = []
     for variant in product.active_variants:
-        listings = (
-            ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
-            .filter(
-                ShopProduct.variant_id == variant.id,
-                ShopProduct.is_active.is_(True),
-                ShopProduct.in_stock.is_(True),
-                ShopProduct.verification_status == "verified",
-                Shop.is_active.is_(True),
-                Shop.verification_status == "approved",
-            )
-            .all()
-        )
+        listings = get_verified_active_listings(variant.id)
         eligible = []
         for sp in listings:
             fresh = get_price_freshness(sp.last_updated_at)
