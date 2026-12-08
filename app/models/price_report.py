@@ -1,26 +1,17 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import ShopVariantMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class PriceReport(db.Model):
+class PriceReport(ShopVariantMixin, db.Model):
     """Community-submitted price report stored separately from verified shop prices."""
 
     __tablename__ = "price_reports"
 
-    id = db.Column(db.Integer, primary_key=True)
-    shop_id = db.Column(
-        db.Integer, db.ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    variant_id = db.Column(
-        db.Integer,
-        db.ForeignKey("product_variants.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     reporter_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )

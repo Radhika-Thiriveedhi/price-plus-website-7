@@ -1,23 +1,17 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import ReportLinkMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class PriceVerification(db.Model):
+class PriceVerification(ReportLinkMixin, db.Model):
     """Audit log of administrator or owner verification decisions on price reports."""
 
     __tablename__ = "price_verifications"
 
-    id = db.Column(db.Integer, primary_key=True)
-    price_report_id = db.Column(
-        db.Integer,
-        db.ForeignKey("price_reports.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     reviewer_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )

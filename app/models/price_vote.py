@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import ReportLinkMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class PriceVote(db.Model):
+class PriceVote(ReportLinkMixin, db.Model):
     """Community confirmation or flag vote on a submitted price report."""
 
     __tablename__ = "price_votes"
@@ -14,13 +15,6 @@ class PriceVote(db.Model):
         db.UniqueConstraint("price_report_id", "user_id", name="uq_price_vote_report_user"),
     )
 
-    id = db.Column(db.Integer, primary_key=True)
-    price_report_id = db.Column(
-        db.Integer,
-        db.ForeignKey("price_reports.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     user_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )

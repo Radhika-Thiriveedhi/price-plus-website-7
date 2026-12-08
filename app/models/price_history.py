@@ -1,26 +1,17 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import ShopVariantMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class PriceHistory(db.Model):
+class PriceHistory(ShopVariantMixin, db.Model):
     """Immutable historical record created whenever a verified shop price changes."""
 
     __tablename__ = "price_history"
 
-    id = db.Column(db.Integer, primary_key=True)
-    shop_id = db.Column(
-        db.Integer, db.ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    variant_id = db.Column(
-        db.Integer,
-        db.ForeignKey("product_variants.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     price = db.Column(db.Float, nullable=False)
     previous_price = db.Column(db.Float, nullable=True)
     price_change = db.Column(db.Float, nullable=False, default=0.0)

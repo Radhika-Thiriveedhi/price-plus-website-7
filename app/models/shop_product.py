@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import ShopVariantMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class ShopProduct(db.Model):
+class ShopProduct(ShopVariantMixin, db.Model):
     """Verified shop-listed price for an exact product variant at a participating shop."""
 
     __tablename__ = "shop_products"
@@ -14,16 +15,6 @@ class ShopProduct(db.Model):
         db.UniqueConstraint("shop_id", "variant_id", name="uq_shop_product_shop_variant"),
     )
 
-    id = db.Column(db.Integer, primary_key=True)
-    shop_id = db.Column(
-        db.Integer, db.ForeignKey("shops.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    variant_id = db.Column(
-        db.Integer,
-        db.ForeignKey("product_variants.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     current_price = db.Column(db.Float, nullable=False)
     currency = db.Column(db.String(8), nullable=False, default="INR")
     in_stock = db.Column(db.Boolean, nullable=False, default=True)
