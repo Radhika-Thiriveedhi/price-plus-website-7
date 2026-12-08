@@ -37,3 +37,28 @@ def test_report_submission_voting_and_admin_approval(client, sample_world):
     sp = ShopProduct.query.filter_by(shop_id=shop_a.id, variant_id=var_1kg.id).first()
     assert sp.current_price == 61.0
     assert sp.price_source == "community_verified"
+
+
+
+def test_community_vote_threshold_auto_confirmation_and_flagging(app, sample_world):
+    from app.models.user import User
+    from extensions import db
+
+    v = sample_world["var_1kg"]
+    rep = submit_price_report(sample_world["shop_a"].id, v.id, sample_world["cust1"].id, 58.0)
+
+    extra_users = []
+    for i in range(3):
+        u = User(full_name=f"Voter {i}", username=f"voter_{i}", email=f"voter_{i}@test.local", role="customer")
+        u.set_password("secret123")
+        db.session.add(u)
+        extra_users.append(u)
+    db.session.commit()
+
+    for u in extra_users:
+        cast_vote(rep.id, u.id, "confirm")
+    assert db.session.get(PriceReport, rep.id).status == "confirmed"
+
+    cast_vote(extra_report := submit_price_report(sample_world["shop_b"].id, v.id, sample_world["cust1"].id, 99.0).id, sample_world["cust2"].id, "flag")
+    cast_vote(extra_report, extra_users[0].id, "flag")
+    assert db.session.get(PriceReport, extra_report).status == "flagged"
