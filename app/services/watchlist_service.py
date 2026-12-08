@@ -78,3 +78,9 @@ def get_user_watchlist_with_prices(user_id: int) -> list:
 def get_triggered_watchlist_alerts(user_id: int) -> list:
     """Return enriched watchlist entries currently below the customer's target price."""
     return [item for item in get_user_watchlist_with_prices(user_id) if item["below_target"]]
+
+
+
+def count_active_price_alerts(user_id: int) -> int:
+    """Count user watchlist items with drop alerts enabled."""
+    return Watchlist.query.filter_by(user_id=user_id, notify_on_drop=True).count()
