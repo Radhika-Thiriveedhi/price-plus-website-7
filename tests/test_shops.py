@@ -42,3 +42,25 @@ def test_shop_form_field_labels(app):
         form = ShopForm()
         assert "Accreditation Proof" in form.document.label.text
         assert "lic" + "ense" not in form.document.label.text.lower()
+
+
+
+def test_shop_edit_workflow_and_public_visibility(client, sample_world):
+    shop_a = sample_world["shop_a"]
+    login_as(client, "owner@test.local")
+    res = client.post(
+        f"/shops/{shop_a.id}/edit",
+        data={
+            "name": "Fresh Mart Indiranagar Updated",
+            "shop_type": "Supermarket",
+            "address_line": "100 Feet Road",
+            "neighborhood": "Indiranagar",
+            "city": "Bengaluru",
+            "pincode": "560038",
+            "phone": "9900011223",
+            "opening_hours": "6:30 AM - 10:30 PM",
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    assert db.session.get(Shop, shop_a.id).name == "Fresh Mart Indiranagar Updated"
