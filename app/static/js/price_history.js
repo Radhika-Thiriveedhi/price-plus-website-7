@@ -14,7 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     };
     render();
-    window.addEventListener("resize", render);
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(render, 120);
+    });
   } catch (err) {
     console.error("Failed to render price history chart:", err);
   }
