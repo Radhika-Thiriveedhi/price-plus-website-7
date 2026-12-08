@@ -31,3 +31,10 @@ def test_multi_currency_symbols_and_zero_division_safety():
     assert get_currency_symbol("GBP") == "£"
     info = calculate_unit_price(50.0, 0.0, "kg", "INR")
     assert info["unit_price"] == 50.0
+
+
+def test_compare_unit_value_tie_and_b_cheaper():
+    tie = compare_unit_value(50.0, 50.0)
+    assert tie["cheaper"] == "equal" and tie["pct_diff"] == 0.0
+    b_win = compare_unit_value(100.0, 75.0)
+    assert b_win == {"cheaper": "b", "pct_diff": 25.0}
