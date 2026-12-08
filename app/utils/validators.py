@@ -48,3 +48,17 @@ def validate_positive_price(price_val) -> float:
     if val <= 0 or val > 1_000_000:
         raise ValueError("Price must be greater than zero and realistic.")
     return val
+
+
+
+def resolve_safe_file(directory: str, filename: str):
+    """Return resolved path inside directory only when filename stays strictly within bounds."""
+    if not filename:
+        return None
+    root = os.path.realpath(directory)
+    target = os.path.realpath(os.path.join(root, filename))
+    if not target.startswith(root + os.sep):
+        return None
+    if not os.path.isfile(target):
+        return None
+    return target
