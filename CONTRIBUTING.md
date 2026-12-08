@@ -8,3 +8,9 @@
    - `python scripts/check_quality.py`
    - `python scripts/verify_platform.py`
    - `python -m pytest -v`
+
+
+## Code Conventions
+- Use `db.session.get(Model, id)` or `db.get_or_404(Model, id)` for primary key lookups.
+- Sanitize exported CSV text cells via `sanitize_csv_cell`.
+- Avoid `innerHTML` mutations in client JavaScript modules.
