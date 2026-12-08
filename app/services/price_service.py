@@ -123,3 +123,19 @@ def get_shop_inventory(shop_id: int, search: str = None, freshness_filter: str =
             }
         )
     return rows
+
+
+def get_verified_active_listings(variant_id: int) -> list:
+    """Return active, in-stock, verified ShopProduct listings at approved active shops."""
+    return (
+        ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
+        .filter(
+            ShopProduct.variant_id == variant_id,
+            ShopProduct.is_active.is_(True),
+            ShopProduct.in_stock.is_(True),
+            ShopProduct.verification_status == "verified",
+            Shop.is_active.is_(True),
+            Shop.verification_status == "approved",
+        )
+        .all()
+    )
