@@ -50,3 +50,28 @@ def calculate_unit_price(
         "base_unit": base_unit or "unit",
         "formatted": f"{format_currency(unit_val, currency)}/{base_unit or 'unit'}",
     }
+
+
+
+def compute_savings_metrics(reference_price: float, actual_price: float) -> dict:
+    """Return absolute and percentage savings relative to a higher reference price."""
+    if reference_price is None or actual_price is None or reference_price <= 0:
+        return {"savings": 0.0, "savings_pct": 0.0, "is_discount": False}
+    diff = round(float(reference_price) - float(actual_price), 2)
+    pct = round((diff / float(reference_price)) * 100.0, 1)
+    return {
+        "savings": max(0.0, diff),
+        "savings_pct": max(0.0, pct),
+        "is_discount": diff > 0,
+    }
+
+
+def compare_unit_value(unit_price_a: float, unit_price_b: float) -> dict:
+    """Compare two normalized unit prices and return percent advantage."""
+    if not unit_price_a or not unit_price_b:
+        return {"cheaper": "unknown", "pct_diff": 0.0}
+    if abs(unit_price_a - unit_price_b) < 0.005:
+        return {"cheaper": "equal", "pct_diff": 0.0}
+    if unit_price_a < unit_price_b:
+        return {"cheaper": "a", "pct_diff": round(((unit_price_b - unit_price_a) / unit_price_b) * 100.0, 1)}
+    return {"cheaper": "b", "pct_diff": round(((unit_price_a - unit_price_b) / unit_price_a) * 100.0, 1)}
