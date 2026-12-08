@@ -143,3 +143,12 @@ def find_shops_near_point(lat: float, lon: float, max_km: float = 5.0) -> list:
     approved = Shop.query.filter_by(is_active=True, verification_status="approved").all()
     ranked = sort_shops_by_distance(approved, lat, lon)
     return [entry for entry in ranked if entry["distance_km"] <= float(max_km)]
+
+
+
+def get_shop_directory_summary() -> dict:
+    """Return status breakdown and unique covered neighborhoods across shops."""
+    approved = Shop.query.filter_by(is_active=True, verification_status="approved").all()
+    pending = Shop.query.filter_by(verification_status="pending").count()
+    areas = sorted({s.neighborhood for s in approved if s.neighborhood})
+    return {"approved_count": len(approved), "pending_count": pending, "neighborhoods": areas}
