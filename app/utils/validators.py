@@ -37,7 +37,7 @@ def save_uploaded_file(file_storage, subfolder: str, prefix: str = "file", allow
 
 
 def sanitize_search_query(query: str) -> str:
-    return " ".join((query or "").strip().split())[:100]
+    return " ".join((query or "").split())[:100].strip()
 
 
 def validate_positive_price(price_val) -> float:
