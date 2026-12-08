@@ -62,3 +62,19 @@ def test_community_vote_threshold_auto_confirmation_and_flagging(app, sample_wor
     cast_vote(extra_report := submit_price_report(sample_world["shop_b"].id, v.id, sample_world["cust1"].id, 99.0).id, sample_world["cust2"].id, "flag")
     cast_vote(extra_report, extra_users[0].id, "flag")
     assert db.session.get(PriceReport, extra_report).status == "flagged"
+
+
+
+def test_rejected_report_does_not_overwrite_shop_price(client, sample_world):
+    owner = sample_world["owner"]
+    admin = sample_world["admin"]
+    shop_a = sample_world["shop_a"]
+    var_1kg = sample_world["var_1kg"]
+
+    upsert_shop_price(shop_a.id, var_1kg.id, 67.0, owner.id)
+    rep = submit_price_report(shop_a.id, var_1kg.id, sample_world["cust1"].id, 50.0)
+    review_price_report(rep.id, admin.id, "rejected", reason="Blurry receipt")
+
+    sp = ShopProduct.query.filter_by(shop_id=shop_a.id, variant_id=var_1kg.id).first()
+    assert sp.current_price == 67.0
+    assert db.session.get(PriceReport, rep.id).status == "rejected"
