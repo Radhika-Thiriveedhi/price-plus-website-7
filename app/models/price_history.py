@@ -36,3 +36,7 @@ class PriceHistory(ShopVariantMixin, db.Model):
 
     def __repr__(self) -> str:
         return f"<PriceHistory shop={self.shop_id} variant={self.variant_id} price={self.price}>"
+
+
+    def __repr__(self) -> str:
+        return f"<PriceHistory shop={self.shop_id} variant={self.variant_id} price={self.price}>"
