@@ -13,3 +13,11 @@ def test_community_drops_and_report_summary_workflow(client, sample_world):
     summary = client.get("/price-reports/api/summary").get_json()
     assert drops["count"] == 1
     assert summary["breakdown"]["pending"] == 1
+
+
+def test_qa_scripts_pass_with_all_contributions():
+    from scripts.check_quality import run_quality_checks
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_quality_checks() == []
+    assert run_smoke_verification()["status"] == "ok"
