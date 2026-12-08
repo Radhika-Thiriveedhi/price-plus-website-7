@@ -7,7 +7,7 @@ from app.models.price_report import PriceReport
 from app.models.shop import Shop
 from app.services.notification_service import log_activity
 from app.services.price_service import get_shop_inventory
-from app.services.shop_service import create_shop, list_shops
+from app.services.shop_service import create_shop, get_shop_neighborhood_counts, list_shops
 from app.utils.constants import SHOP_TYPE_CHOICES
 from app.utils.date_helpers import get_price_freshness
 from app.utils.decorators import shop_owner_required
@@ -187,3 +187,10 @@ def api_shop_inventory(shop_id: int):
             ],
         }
     )
+
+
+
+@shop_bp.route("/api/neighborhoods")
+def api_shop_neighborhoods():
+    counts = get_shop_neighborhood_counts()
+    return jsonify({"neighborhoods": counts, "total_areas": len(counts)})
