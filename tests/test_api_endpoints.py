@@ -29,3 +29,10 @@ def test_shops_and_inventory_json_api(client, sample_world):
     inv_res = client.get(f"/shops/{sa.id}/api/inventory")
     assert inv_res.status_code == 200
     assert inv_res.get_json()["count"] == 1
+
+
+def test_prices_list_json_api(client, sample_world):
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 62.0, sample_world["owner"].id)
+    res = client.get("/prices/api/list?freshness=recent")
+    assert res.status_code == 200
+    assert res.get_json()["count"] >= 1
