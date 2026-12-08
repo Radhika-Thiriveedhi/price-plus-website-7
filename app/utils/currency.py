@@ -75,3 +75,9 @@ def compare_unit_value(unit_price_a: float, unit_price_b: float) -> dict:
     if unit_price_a < unit_price_b:
         return {"cheaper": "a", "pct_diff": round(((unit_price_b - unit_price_a) / unit_price_b) * 100.0, 1)}
     return {"cheaper": "b", "pct_diff": round(((unit_price_a - unit_price_b) / unit_price_a) * 100.0, 1)}
+
+
+
+def format_unit_rate(price: float, base_qty: float, base_unit: str, currency: str = "INR") -> str:
+    """Convenience wrapper returning formatted unit price string."""
+    return calculate_unit_price(price, base_qty, base_unit, currency)["formatted"]
