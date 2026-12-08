@@ -28,3 +28,11 @@ def test_category_browsing_and_admin_category_management(client, sample_world):
     # Toggle category inactive & verify slug lookup returns 404
     client.post(f"/admin/categories/{created.id}/toggle", follow_redirects=True)
     assert client.get(f"/categories/{created.slug}").status_code == 404
+
+
+def test_shop_performance_csv_download(client, sample_world):
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 65.0, sample_world["owner"].id)
+    res = client.get("/reports/shop-performance/export")
+    assert res.status_code == 200
+    assert b"Freshness Score %" in res.data
+    assert b"Shop A" in res.data
