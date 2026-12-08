@@ -27,4 +27,4 @@ jobs:
           python scripts/check_quality.py
           python scripts/verify_platform.py
       - name: Run full pytest suite
-        run: pytest -v
+        run: python -m pytest -v --tb=short
