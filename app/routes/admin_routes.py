@@ -236,3 +236,26 @@ def api_admin_overview():
             ).count(),
         }
     )
+
+
+
+@admin_bp.route("/api/activity-logs")
+@admin_required
+def api_activity_logs():
+    limit = max(1, min(200, request.args.get("limit", default=50, type=int)))
+    logs = ActivityLog.query.order_by(ActivityLog.created_at.desc()).limit(limit).all()
+    return jsonify(
+        {
+            "count": len(logs),
+            "logs": [
+                {
+                    "id": lg.id,
+                    "action": lg.action,
+                    "entity_type": lg.entity_type,
+                    "entity_id": lg.entity_id,
+                    "details": lg.details,
+                }
+                for lg in logs
+            ],
+        }
+    )
