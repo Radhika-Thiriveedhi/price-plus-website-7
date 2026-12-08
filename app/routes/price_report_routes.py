@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -98,3 +98,27 @@ def my_reports():
     )
     annotated = annotate_price_reports(reports)
     return render_template("price_reports/my_reports.html", reports=annotated)
+
+
+
+@price_report_bp.route("/api/list")
+def api_report_list():
+    status = request.args.get("status", "")
+    reports = query_filtered_price_reports(status=status, limit=50)
+    return jsonify(
+        {
+            "count": len(reports),
+            "reports": [
+                {
+                    "id": item["report"].id,
+                    "shop": item["report"].shop.name,
+                    "variant": item["report"].variant.full_label,
+                    "reported_price": item["report"].reported_price,
+                    "status": item["report"].status,
+                    "confirm_count": item["report"].confirm_count,
+                    "flag_count": item["report"].flag_count,
+                }
+                for item in reports
+            ],
+        }
+    )
