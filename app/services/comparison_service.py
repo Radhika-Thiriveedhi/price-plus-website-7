@@ -12,6 +12,7 @@ from app.services.price_service import get_verified_active_listings
 from app.utils.currency import calculate_unit_price, format_currency
 from app.utils.date_helpers import get_price_freshness
 from app.utils.location_helpers import matches_area
+from app.utils.validators import sanitize_csv_cell
 
 
 def _exclude_stale_from_cheapest() -> bool:
@@ -266,17 +267,20 @@ def export_comparison_csv(variant_id: int, export_root: str):
         for row in comp["eligible_rows"]:
             writer.writerow(
                 [
-                    row["shop"].name,
-                    row["shop"].neighborhood,
-                    comp["product"].display_title,
-                    comp["variant"].variant_name,
-                    row["formatted_price"],
-                    row["unit_price_formatted"],
-                    "Lowest" if row["is_lowest"] else f"+{row['diff_from_lowest']:.2f}",
-                    row["freshness"]["status"],
-                    row["freshness"]["formatted_date"],
-                    row["source_label"],
-                    row["verification_status"],
+                    sanitize_csv_cell(c)
+                    for c in (
+                        row["shop"].name,
+                        row["shop"].neighborhood,
+                        comp["product"].display_title,
+                        comp["variant"].variant_name,
+                        row["formatted_price"],
+                        row["unit_price_formatted"],
+                        "Lowest" if row["is_lowest"] else f"+{row['diff_from_lowest']:.2f}",
+                        row["freshness"]["status"],
+                        row["freshness"]["formatted_date"],
+                        row["source_label"],
+                        row["verification_status"],
+                    )
                 ]
             )
     return filepath, filename

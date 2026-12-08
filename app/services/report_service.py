@@ -13,6 +13,7 @@ from app.models.shop_product import ShopProduct
 from app.models.user import User
 from app.services.comparison_service import get_variant_comparison
 from app.utils.date_helpers import get_price_freshness
+from app.utils.validators import sanitize_csv_cell
 
 
 def get_platform_overview_metrics() -> dict:
@@ -182,8 +183,8 @@ def export_shop_performance_csv(export_root: str):
         for row in data:
             writer.writerow(
                 [
-                    row["shop"].name,
-                    row["shop"].neighborhood,
+                    sanitize_csv_cell(row["shop"].name),
+                    sanitize_csv_cell(row["shop"].neighborhood),
                     row["listing_count"],
                     row["recent_count"],
                     row["stale_count"],
