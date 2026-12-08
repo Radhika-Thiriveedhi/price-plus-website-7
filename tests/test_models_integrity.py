@@ -24,3 +24,12 @@ def test_model_mixin_inheritance_and_constraints(sample_world):
     with pytest.raises(IntegrityError):
         db.session.commit()
     db.session.rollback()
+
+
+def test_shop_and_variant_computed_properties(sample_world):
+    shop_a = sample_world["shop_a"]
+    assert shop_a.is_approved is True
+    assert shop_a.neighborhood in shop_a.full_address
+    v1 = sample_world["var_1kg"]
+    assert v1.unit_price(80.0) == 80.0
+    assert "Royal Harvest" in v1.full_label
