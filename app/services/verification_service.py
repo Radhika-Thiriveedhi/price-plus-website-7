@@ -271,3 +271,10 @@ def get_top_community_contributors(limit: int = 10) -> list:
         for p in profiles
         if p.user and p.user.is_active
     ]
+
+
+
+def get_report_status_breakdown() -> dict:
+    """Count community price reports across verification lifecycle statuses."""
+    statuses = ("pending", "confirmed", "approved", "rejected", "flagged", "expired")
+    return {st: PriceReport.query.filter_by(status=st).count() for st in statuses}
