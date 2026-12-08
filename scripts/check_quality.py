@@ -29,6 +29,8 @@ def run_quality_checks() -> list[str]:
                 text = open(full, "r", encoding="utf-8", errors="ignore").read()
                 if FORBIDDEN_WORD in text.lower():
                     issues.append(f"Disallowed wording in {rel}")
+                if "shell=True" in text and "check_quality.py" not in fname:
+                    issues.append(f"Avoid subprocess shell=True in {rel}")
                 if FORBIDDEN_TOKEN_PREFIX in text and "check_quality.py" not in fname:
                     issues.append(f"Potential secret token literal in {rel}")
                 if fname.endswith(".js") and "innerHTML =" in text:
