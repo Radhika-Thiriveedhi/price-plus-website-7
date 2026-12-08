@@ -170,3 +170,29 @@ def get_shop_price_volatility(variant_id: int) -> list:
         )
     summary.sort(key=lambda item: (-item["swing"], item["shop_name"]))
     return summary
+
+
+
+def get_recent_price_drops(days: int = 30, limit: int = 10) -> list:
+    """Return recent negative price change entries ordered by biggest drop %."""
+    cutoff = utcnow() - timedelta(days=max(1, int(days)))
+    drops = (
+        PriceHistory.query.filter(
+            PriceHistory.recorded_at >= cutoff,
+            PriceHistory.price_change < 0,
+        )
+        .order_by(PriceHistory.change_percent.asc(), PriceHistory.recorded_at.desc())
+        .limit(max(1, int(limit)))
+        .all()
+    )
+    return [
+        {
+            "shop": rec.shop.name if rec.shop else f"Shop #{rec.shop_id}",
+            "variant": rec.variant.full_label if rec.variant else f"Variant #{rec.variant_id}",
+            "price": rec.price,
+            "previous_price": rec.previous_price,
+            "price_change": rec.price_change,
+            "change_percent": rec.change_percent,
+        }
+        for rec in drops
+    ]
