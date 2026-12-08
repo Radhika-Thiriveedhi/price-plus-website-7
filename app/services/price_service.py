@@ -139,3 +139,21 @@ def get_verified_active_listings(variant_id: int) -> list:
         )
         .all()
     )
+
+
+
+def archive_shop_listing(listing_id: int, actor_user_id: int) -> bool:
+    """Soft-archive an existing shop price listing and log moderation activity."""
+    listing = db.session.get(ShopProduct, listing_id)
+    if not listing or not listing.is_active:
+        return False
+    listing.is_active = False
+    log_activity(
+        actor_user_id,
+        "archive_shop_price",
+        "ShopProduct",
+        listing.id,
+        f"Archived listing #{listing.id}",
+    )
+    db.session.commit()
+    return True
