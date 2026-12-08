@@ -4,7 +4,7 @@ from app.models.shop import Shop
 from app.models.shop_product import ShopProduct
 from app.services.notification_service import log_activity, notify_watchlist_subscribers
 from app.services.price_history_service import record_price_history
-from app.utils.date_helpers import get_price_freshness, utcnow
+from app.utils.date_helpers import get_price_freshness, summarize_freshness_tiers, utcnow
 from app.utils.validators import validate_positive_price
 
 
@@ -157,3 +157,10 @@ def archive_shop_listing(listing_id: int, actor_user_id: int) -> bool:
     )
     db.session.commit()
     return True
+
+
+
+def summarize_shop_freshness(shop_id: int) -> dict:
+    """Summarize freshness tiers across active listings of a shop."""
+    rows = ShopProduct.query.filter_by(shop_id=shop_id, is_active=True).all()
+    return summarize_freshness_tiers([sp.last_updated_at for sp in rows])
