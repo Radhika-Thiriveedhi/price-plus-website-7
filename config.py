@@ -52,6 +52,7 @@ class DevelopmentConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 
 class TestingConfig(Config):
