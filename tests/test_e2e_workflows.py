@@ -1,4 +1,4 @@
-"""End-to-end user workflow tests spanning registration, watchlists, and alerts."""
+"""End-to-end tests covering shopper and shopkeeper-admin verification workflows."""
 from app.models.notification import Notification
 from app.models.price_report import PriceReport
 from app.models.shop import Shop
