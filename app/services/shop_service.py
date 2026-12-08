@@ -4,7 +4,7 @@ from extensions import db
 from app.models.shop import Shop
 from app.models.shop_member import ShopMember
 from app.services.notification_service import create_notification, log_activity
-from app.utils.location_helpers import slugify
+from app.utils.location_helpers import slugify, sort_shops_by_distance
 from app.utils.validators import sanitize_search_query, save_uploaded_file
 
 
@@ -135,3 +135,11 @@ def update_shop_verification(
     )
     db.session.commit()
     return shop
+
+
+
+def find_shops_near_point(lat: float, lon: float, max_km: float = 5.0) -> list:
+    """Return approved active shops within max_km sorted closest-first."""
+    approved = Shop.query.filter_by(is_active=True, verification_status="approved").all()
+    ranked = sort_shops_by_distance(approved, lat, lon)
+    return [entry for entry in ranked if entry["distance_km"] <= float(max_km)]
