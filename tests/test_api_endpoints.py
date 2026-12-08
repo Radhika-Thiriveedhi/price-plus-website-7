@@ -73,3 +73,15 @@ def test_watchlist_json_api_authenticated(client, sample_world):
     res = client.get("/watchlist/api/list")
     assert res.status_code == 200
     assert res.get_json()["count"] == 1
+
+
+def test_admin_overview_api_enforces_rbac(client, sample_world):
+    from tests.conftest import login_as
+
+    login_as(client, "cust1@test.local")
+    assert client.get("/admin/api/overview").status_code == 403
+
+    login_as(client, "admin@test.local")
+    res = client.get("/admin/api/overview")
+    assert res.status_code == 200
+    assert "metrics" in res.get_json()
