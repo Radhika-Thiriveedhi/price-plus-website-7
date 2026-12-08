@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
 from app.models.watchlist import Watchlist
+from app.utils.route_helpers import get_active_variants
 from app.services.watchlist_service import (
     add_or_update_watchlist,
     get_user_watchlist_with_prices,
@@ -23,12 +24,7 @@ def index():
 @watchlist_bp.route("/add", methods=["GET", "POST"])
 @login_required
 def add_watchlist():
-    variants = (
-        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
-        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
-        .order_by(Product.name.asc())
-        .all()
-    )
+    variants = get_active_variants()
     preselect = request.args.get("variant_id", type=int)
 
     if request.method == "POST":

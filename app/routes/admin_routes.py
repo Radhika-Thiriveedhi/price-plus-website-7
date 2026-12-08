@@ -16,6 +16,7 @@ from app.utils.constants import ALL_ROLES
 from app.utils.date_helpers import get_price_freshness
 from app.utils.decorators import admin_required
 from app.utils.location_helpers import slugify
+from app.utils.route_helpers import annotate_price_reports, query_filtered_price_reports
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -171,13 +172,7 @@ def toggle_category(category_id: int):
 @admin_required
 def price_reports():
     status = request.args.get("status", "")
-    q = PriceReport.query.order_by(PriceReport.created_at.desc())
-    if status:
-        q = q.filter(PriceReport.status == status)
-    reports = [
-        {"report": r, "freshness": get_price_freshness(r.observed_date)}
-        for r in q.all()
-    ]
+    reports = query_filtered_price_reports(status=status)
     return render_template("admin/price_reports.html", reports=reports, selected_status=status)
 
 
@@ -195,10 +190,7 @@ def verification_queue():
         )
         .all()
     )
-    annotated = [
-        {"report": r, "freshness": get_price_freshness(r.observed_date)}
-        for r in queue
-    ]
+    annotated = annotate_price_reports(queue)
     return render_template("admin/verification_queue.html", reports=annotated)
 
 

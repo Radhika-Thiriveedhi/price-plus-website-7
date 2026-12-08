@@ -12,6 +12,7 @@ from app.utils.constants import SHOP_TYPE_CHOICES
 from app.utils.date_helpers import get_price_freshness
 from app.utils.decorators import shop_owner_required
 from app.utils.permissions import can_manage_shop
+from app.utils.route_helpers import annotate_price_reports, extract_shop_form_data, get_approved_shops
 from app.utils.validators import save_uploaded_file
 
 shop_bp = Blueprint("shop", __name__, url_prefix="/shops")
@@ -24,13 +25,7 @@ def shop_list():
     shop_type = request.args.get("shop_type", "")
     shops = list_shops(query=query, neighborhood=neighborhood, shop_type=shop_type)
 
-    neighborhoods = sorted(
-        {
-            s.neighborhood
-            for s in Shop.query.filter_by(is_active=True, verification_status="approved").all()
-            if s.neighborhood
-        }
-    )
+    neighborhoods = sorted({s.neighborhood for s in get_approved_shops() if s.neighborhood})
     return render_template(
         "shops/shop_list.html",
         shops=shops,
@@ -49,20 +44,7 @@ def add_shop():
     if form.validate_on_submit():
         auto_approve = current_user.is_admin
         shop = create_shop(
-            {
-                "name": form.name.data,
-                "shop_type": form.shop_type.data,
-                "description": form.description.data,
-                "address_line": form.address_line.data,
-                "neighborhood": form.neighborhood.data,
-                "city": form.city.data,
-                "pincode": form.pincode.data,
-                "phone": form.phone.data,
-                "email": form.email.data,
-                "opening_hours": form.opening_hours.data,
-                "latitude": form.latitude.data,
-                "longitude": form.longitude.data,
-            },
+            extract_shop_form_data(form, include_geo=True),
             owner_id=current_user.id,
             document_file=form.document.data,
             auto_approve=auto_approve,
@@ -94,10 +76,7 @@ def shop_details(shop_id: int):
         .limit(6)
         .all()
     )
-    annotated_reports = [
-        {"report": r, "freshness": get_price_freshness(r.observed_date)}
-        for r in reports
-    ]
+    annotated_reports = annotate_price_reports(reports)
     return render_template(
         "shops/shop_details.html",
         shop=shop,
