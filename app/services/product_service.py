@@ -171,3 +171,11 @@ def get_product_by_slug(slug: str):
     if not clean:
         return None
     return Product.query.filter_by(slug=clean, is_active=True).first()
+
+
+
+def get_top_active_categories(limit: int = 6) -> list:
+    """Return active categories ordered by display priority and product count."""
+    cats = get_all_active_categories()
+    ranked = sorted(cats, key=lambda c: (-c.active_product_count, c.display_order, c.name))
+    return ranked[: max(1, int(limit))]
