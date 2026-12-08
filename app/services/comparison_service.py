@@ -284,3 +284,21 @@ def export_comparison_csv(variant_id: int, export_root: str):
                 ]
             )
     return filepath, filename
+
+
+def compute_spread_summary(eligible_rows: list) -> dict:
+    """Compute lowest, highest, average, and spread percentage from eligible comparison rows."""
+    if not eligible_rows:
+        return {"lowest_row": None, "highest_row": None, "average_price": None, "max_savings": 0.0, "savings_percent": 0.0}
+    lowest = min(eligible_rows, key=lambda r: r["price"])
+    highest = max(eligible_rows, key=lambda r: r["price"])
+    avg_p = round(sum(r["price"] for r in eligible_rows) / len(eligible_rows), 2)
+    spread = round(highest["price"] - lowest["price"], 2) if highest["price"] > lowest["price"] else 0.0
+    pct = round((spread / highest["price"]) * 100.0, 1) if spread > 0 and highest["price"] > 0 else 0.0
+    return {
+        "lowest_row": lowest,
+        "highest_row": highest,
+        "average_price": avg_p,
+        "max_savings": spread,
+        "savings_percent": pct,
+    }
