@@ -1,16 +1,9 @@
 // Dashboard table filter & quick price sanity checks
 document.addEventListener("DOMContentLoaded", () => {
   const filterInput = document.querySelector("[data-table-filter]");
-  if (filterInput) {
+  if (filterInput && window.PricePulseUI) {
     const targetSelector = filterInput.getAttribute("data-table-filter");
-    const rows = document.querySelectorAll(`${targetSelector} tbody tr`);
-    filterInput.addEventListener("input", () => {
-      const term = filterInput.value.trim().toLowerCase();
-      rows.forEach((row) => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(term) ? "" : "none";
-      });
-    });
+    window.PricePulseUI.bindTextFilter(filterInput, `${targetSelector} tbody tr`);
   }
 
   document.querySelectorAll(".pp-quick-price-form").forEach((form) => {
