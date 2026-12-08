@@ -144,6 +144,7 @@ def sample_world(app):
 
 
 def login_as(client, email: str, password: str = "secret123"):
+    client.get("/logout", follow_redirects=False)
     return client.post(
         "/login",
         data={"identifier": email, "password": password},
