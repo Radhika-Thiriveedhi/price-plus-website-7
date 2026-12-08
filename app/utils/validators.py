@@ -73,3 +73,14 @@ def sanitize_csv_cell(value) -> str:
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
+
+
+
+def validate_pincode(pincode: str) -> bool:
+    clean = (pincode or "").strip()
+    return clean.isalnum() and 4 <= len(clean) <= 12
+
+
+def normalize_sku(sku: str):
+    clean = "".join(ch for ch in (sku or "").strip().upper() if ch.isalnum() or ch in ("-", "_"))
+    return clean[:64] or None
