@@ -135,7 +135,16 @@ window.PricePulseCharts = (function () {
           tooltip.style.display = "block";
           tooltip.style.left = `${Math.min(closest.x + 12, width - 170)}px`;
           tooltip.style.top = `${Math.max(closest.y - 44, 6)}px`;
-          tooltip.innerHTML = `<strong>${closest.shop}</strong><br>${closest.point.label}: ${currencySymbol}${Number(closest.point.price).toFixed(2)}`;
+          tooltip.replaceChildren();
+          const shopEl = document.createElement("strong");
+          shopEl.textContent = String(closest.shop || "Shop");
+          tooltip.appendChild(shopEl);
+          tooltip.appendChild(document.createElement("br"));
+          tooltip.appendChild(
+            document.createTextNode(
+              `${closest.point.label}: ${currencySymbol}${Number(closest.point.price).toFixed(2)}`
+            )
+          );
         } else {
           tooltip.style.display = "none";
         }
