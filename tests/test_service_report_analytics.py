@@ -23,3 +23,14 @@ def test_price_analysis_and_shop_scorecard_calculations(sample_world):
     perf = get_shop_performance_data()
     winners = [row for row in perf if row["cheapest_wins"] >= 1]
     assert winners and winners[0]["freshness_score"] == 100
+
+
+def test_overview_metrics_category_distribution_and_trends(sample_world):
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 65.0, sample_world["owner"].id)
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 61.0, sample_world["owner"].id)
+    overview = get_platform_overview_metrics()
+    assert overview["total_shops"] == 3 and overview["total_history"] == 2
+    cats = get_category_distribution()
+    assert cats and cats[0]["product_count"] >= 1
+    trends = get_product_trends_data()
+    assert trends and trends[0]["latest_direction"] == "down"
