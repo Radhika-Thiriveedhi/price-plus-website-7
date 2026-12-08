@@ -17,3 +17,15 @@ def test_products_list_json_api(client, sample_world):
     data = res.get_json()
     assert data["count"] == 1
     assert data["products"][0]["brand"] == "Royal Harvest"
+
+
+def test_shops_and_inventory_json_api(client, sample_world):
+    res = client.get("/shops/api/list")
+    assert res.status_code == 200
+    assert res.get_json()["count"] >= 3
+
+    sa = sample_world["shop_a"]
+    upsert_shop_price(sa.id, sample_world["var_1kg"].id, 66.0, sample_world["owner"].id)
+    inv_res = client.get(f"/shops/{sa.id}/api/inventory")
+    assert inv_res.status_code == 200
+    assert inv_res.get_json()["count"] == 1
