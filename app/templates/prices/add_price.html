@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_shop_variant_pickers, render_price_currency_notes %}
 {% block title %}Add Shop Price | PricePulse{% endblock %}
 
 {% block content %}
@@ -13,34 +14,8 @@
         </p>
 
         <form method="post">
-          {{ form.hidden_tag() }}
-          <div class="mb-3">
-            {{ form.shop_id.label(class="form-label small fw-semibold") }}
-            {{ form.shop_id(class="form-select") }}
-          </div>
-          <div class="mb-3">
-            {{ form.variant_id.label(class="form-label small fw-semibold") }}
-            {{ form.variant_id(class="form-select") }}
-          </div>
-          <div class="row g-3 mb-3">
-            <div class="col-md-7">
-              {{ form.current_price.label(class="form-label small fw-semibold") }}
-              {{ form.current_price(class="form-control", placeholder="e.g., 65.00") }}
-              {% for err in form.current_price.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-5">
-              {{ form.currency.label(class="form-label small fw-semibold") }}
-              {{ form.currency(class="form-select") }}
-            </div>
-          </div>
-          <div class="mb-3">
-            {{ form.notes.label(class="form-label small fw-semibold") }}
-            {{ form.notes(class="form-control", placeholder="e.g., New harvest batch or weekend shelf discount") }}
-          </div>
-          <div class="form-check mb-4">
-            {{ form.in_stock(class="form-check-input") }}
-            {{ form.in_stock.label(class="form-check-label small") }}
-          </div>
+          {{ render_shop_variant_pickers(form) }}
+          {{ render_price_currency_notes(form) }}
           <div class="d-flex gap-2">
             {{ form.submit(class="btn btn-primary") }}
             <a href="{{ url_for('dashboard.shop_owner_dashboard') }}" class="btn btn-warm">Cancel</a>

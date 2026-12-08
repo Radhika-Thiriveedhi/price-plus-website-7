@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_form_macros.html" import render_field, render_password_pair %}
 {% block title %}Create Customer Account | PricePulse{% endblock %}
 
 {% block content %}
@@ -15,43 +16,13 @@
         <form method="post" action="{{ url_for('auth.register') }}">
           {{ form.hidden_tag() }}
           <div class="row g-3">
-            <div class="col-md-6">
-              {{ form.full_name.label(class="form-label small fw-semibold") }}
-              {{ form.full_name(class="form-control", placeholder="e.g., Priya Menon") }}
-              {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.username.label(class="form-label small fw-semibold") }}
-              {{ form.username(class="form-control", placeholder="e.g., priya_m") }}
-              {% for err in form.username.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.email.label(class="form-label small fw-semibold") }}
-              {{ form.email(class="form-control", placeholder="priya@example.com") }}
-              {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.phone.label(class="form-label small fw-semibold") }}
-              {{ form.phone(class="form-control", placeholder="+91 98...") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.neighborhood.label(class="form-label small fw-semibold") }}
-              {{ form.neighborhood(class="form-control", placeholder="Indiranagar, Jayanagar...") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.city.label(class="form-label small fw-semibold") }}
-              {{ form.city(class="form-control") }}
-            </div>
-            <div class="col-md-6">
-              {{ form.password.label(class="form-label small fw-semibold") }}
-              {{ form.password(class="form-control") }}
-              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-md-6">
-              {{ form.confirm_password.label(class="form-label small fw-semibold") }}
-              {{ form.confirm_password(class="form-control") }}
-              {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
-            </div>
+            {{ render_field(form.full_name, "col-md-6", "e.g., Priya Menon") }}
+            {{ render_field(form.username, "col-md-6", "e.g., priya_m") }}
+            {{ render_field(form.email, "col-md-6", "priya@example.com") }}
+            {{ render_field(form.phone, "col-md-6", "+91 98...") }}
+            {{ render_field(form.neighborhood, "col-md-6", "Indiranagar, Jayanagar...") }}
+            {{ render_field(form.city, "col-md-6") }}
+            {{ render_password_pair(form.password, form.confirm_password) }}
           </div>
           <div class="d-grid mt-4">
             {{ form.submit(class="btn btn-primary btn-lg") }}

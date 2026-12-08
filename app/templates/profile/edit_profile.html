@@ -26,18 +26,9 @@
               {{ form.neighborhood.label(class="form-label small fw-semibold") }}
               {{ form.neighborhood(class="form-control") }}
             </div>
-            <div class="col-md-4">
-              {{ form.city.label(class="form-label small fw-semibold") }}
-              {{ form.city(class="form-control") }}
-            </div>
-            <div class="col-md-4">
-              {{ form.pincode.label(class="form-label small fw-semibold") }}
-              {{ form.pincode(class="form-control") }}
-            </div>
-            <div class="col-md-4">
-              {{ form.preferred_radius_km.label(class="form-label small fw-semibold") }}
-              {{ form.preferred_radius_km(class="form-control") }}
-            </div>
+            <div class="col-md-4">{{ form.city.label(class="form-label small fw-semibold") }}{{ form.city(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.pincode.label(class="form-label small fw-semibold") }}{{ form.pincode(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.preferred_radius_km.label(class="form-label small fw-semibold") }}{{ form.preferred_radius_km(class="form-control") }}</div>
             <div class="col-md-6">
               {{ form.preferred_currency.label(class="form-label small fw-semibold") }}
               {{ form.preferred_currency(class="form-select") }}

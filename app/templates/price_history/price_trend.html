@@ -6,14 +6,9 @@
   <a href="{{ url_for('price_history.product_price_history', variant_id=history.variant.id) }}" class="small">&larr; Full Price History Table</a>
   <h1 class="h2 font-editorial fw-bold mt-1 mb-3">{{ history.variant.full_label }} — Price Movement Trend</h1>
 
-  <div class="pp-chart-wrap mb-4">
-    <canvas id="priceHistoryCanvas" class="pp-chart-canvas"></canvas>
-    <div id="priceHistoryTooltip" class="pp-chart-tooltip"></div>
-  </div>
-
-  <script id="priceHistoryChartData" type="application/json">
-    {{ {"series": history.series, "currencySymbol": "₹"} | tojson }}
-  </script>
+  {% with series=history.series, show_legend=False %}
+    {% include "partials/_chart_panel.html" %}
+  {% endwith %}
 
   <div class="row g-3">
     {% for s in history.series %}
