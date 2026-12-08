@@ -62,3 +62,14 @@ def resolve_safe_file(directory: str, filename: str):
     if not os.path.isfile(target):
         return None
     return target
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Neutralize spreadsheet formula triggers (=, +, -, @, tab, cr) in CSV cells."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text

@@ -7,6 +7,7 @@ from app.models.price_history import PriceHistory
 from app.models.product_variant import ProductVariant
 from app.utils.currency import format_currency
 from app.utils.date_helpers import utcnow
+from app.utils.validators import sanitize_csv_cell
 
 
 def record_price_history(
@@ -126,18 +127,21 @@ def export_price_history_csv(variant_id: int, export_root: str):
         for rec in data["records"]:
             writer.writerow(
                 [
-                    rec.recorded_at.strftime("%Y-%m-%d %H:%M"),
-                    data["variant"].product.display_title,
-                    data["variant"].variant_name,
-                    rec.shop.name if rec.shop else "",
-                    format_currency(rec.price, rec.currency),
-                    format_currency(rec.previous_price, rec.currency)
-                    if rec.previous_price is not None
-                    else "—",
-                    f"{rec.price_change:+.2f}",
-                    f"{rec.change_percent:+.1f}%",
-                    rec.source,
-                    rec.note or "",
+                    sanitize_csv_cell(c)
+                    for c in (
+                        rec.recorded_at.strftime("%Y-%m-%d %H:%M"),
+                        data["variant"].product.display_title,
+                        data["variant"].variant_name,
+                        rec.shop.name if rec.shop else "",
+                        format_currency(rec.price, rec.currency),
+                        format_currency(rec.previous_price, rec.currency)
+                        if rec.previous_price is not None
+                        else "—",
+                        f"{rec.price_change:+.2f}",
+                        f"{rec.change_percent:+.1f}%",
+                        rec.source,
+                        rec.note or "",
+                    )
                 ]
             )
     return filepath, filename
