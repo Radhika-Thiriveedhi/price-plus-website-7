@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -136,4 +136,54 @@ def shop_products(shop_id: int):
         search=search,
         freshness_filter=freshness_filter,
         can_manage=can_manage_shop(current_user, shop),
+    )
+
+
+
+@shop_bp.route("/api/list")
+def api_shop_list():
+    shops = list_shops(
+        query=request.args.get("q", ""),
+        neighborhood=request.args.get("neighborhood", ""),
+        shop_type=request.args.get("shop_type", ""),
+    )
+    return jsonify(
+        {
+            "count": len(shops),
+            "shops": [
+                {
+                    "id": s.id,
+                    "name": s.name,
+                    "neighborhood": s.neighborhood,
+                    "city": s.city,
+                    "shop_type": s.shop_type,
+                }
+                for s in shops
+            ],
+        }
+    )
+
+
+@shop_bp.route("/<int:shop_id>/api/inventory")
+def api_shop_inventory(shop_id: int):
+    shop = db.get_or_404(Shop, shop_id)
+    if shop.verification_status != "approved" and not can_manage_shop(current_user, shop):
+        abort(403)
+    inv = get_shop_inventory(shop.id, search=request.args.get("q", ""))
+    return jsonify(
+        {
+            "shop_id": shop.id,
+            "shop_name": shop.name,
+            "count": len(inv),
+            "items": [
+                {
+                    "variant_id": row["variant"].id,
+                    "variant_name": row["variant"].variant_name,
+                    "price": row["listing"].current_price,
+                    "currency": row["listing"].currency,
+                    "freshness": row["freshness"]["tier"],
+                }
+                for row in inv
+            ],
+        }
     )
