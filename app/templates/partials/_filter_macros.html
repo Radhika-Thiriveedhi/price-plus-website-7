@@ -1,0 +1,17 @@
+{% macro render_freshness_select(selected_value, all_label="All Freshness") %}
+<select name="freshness" class="form-select form-select-sm">
+  <option value="">{{ all_label }}</option>
+  <option value="recent" {% if selected_value == 'recent' %}selected{% endif %}>Recent (0–3d)</option>
+  <option value="needs_confirmation" {% if selected_value == 'needs_confirmation' %}selected{% endif %}>Needs Check (4–7d)</option>
+  <option value="stale" {% if selected_value == 'stale' %}selected{% endif %}>Stale (&gt;7d)</option>
+</select>
+{% endmacro %}
+
+{% macro render_category_select(categories, selected_id) %}
+<select name="category_id" class="form-select form-select-sm">
+  <option value="">All Categories</option>
+  {% for c in categories %}
+    <option value="{{ c.id }}" {% if selected_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
