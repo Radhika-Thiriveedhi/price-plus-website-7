@@ -162,3 +162,12 @@ def get_all_active_categories():
         .order_by(Category.display_order.asc(), Category.name.asc())
         .all()
     )
+
+
+
+def get_product_by_slug(slug: str):
+    """Look up an active product by its unique URL slug."""
+    clean = (slug or "").strip().lower()
+    if not clean:
+        return None
+    return Product.query.filter_by(slug=clean, is_active=True).first()
