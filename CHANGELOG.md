@@ -12,3 +12,6 @@
 - Protected CSV exports against formula injection (`sanitize_csv_cell`).
 - Replaced client chart `innerHTML` tooltip markup with safe DOM node creation.
 - Migrated all route and test primary-key queries to SQLAlchemy 2.0 `Session.get()` / `db.get_or_404()`.
+
+## [1.0.0] - 2026-12-08
+- Initial release of neighborhood ledger, comparison engine, price history trends, and moderation queue.
