@@ -152,3 +152,14 @@ def get_shop_directory_summary() -> dict:
     pending = Shop.query.filter_by(verification_status="pending").count()
     areas = sorted({s.neighborhood for s in approved if s.neighborhood})
     return {"approved_count": len(approved), "pending_count": pending, "neighborhoods": areas}
+
+
+
+def get_shop_neighborhood_counts() -> dict:
+    """Return sorted mapping of neighborhood -> active approved shop count."""
+    approved = Shop.query.filter_by(is_active=True, verification_status="approved").all()
+    counts: dict[str, int] = {}
+    for s in approved:
+        if s.neighborhood:
+            counts[s.neighborhood] = counts.get(s.neighborhood, 0) + 1
+    return dict(sorted(counts.items()))
