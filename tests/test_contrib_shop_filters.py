@@ -24,3 +24,13 @@ def test_missing_shop_and_unauthorized_edit_responses(client, sample_world):
     assert client.get("/shops/999999").status_code == 404
     login_as(client, "cust1@test.local")
     assert client.get(f"/shops/{sample_world['shop_a'].id}/edit").status_code == 403
+
+
+def test_shop_api_inventory_filters_by_query(client, sample_world):
+    from app.services.price_service import upsert_shop_price
+
+    sa = sample_world["shop_a"]
+    upsert_shop_price(sa.id, sample_world["var_1kg"].id, 65.0, sample_world["owner"].id)
+    miss = client.get(f"/shops/{sa.id}/api/inventory?q=NonExistentItemXYZ")
+    assert miss.status_code == 200
+    assert miss.get_json()["count"] == 0
