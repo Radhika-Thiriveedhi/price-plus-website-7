@@ -9,3 +9,7 @@
 - Shoppers confirm valid prices or flag mismatched tags on `/price-reports/<id>`.
 - Reaching `COMMUNITY_CONFIRM_THRESHOLD` confirmations promotes the submission to `confirmed` for moderator review.
 - Official shop prices remain isolated until explicitly approved in the verification queue.
+
+
+## Target Price Watchlists
+Track specific product variants on `/watchlist/add` with a desired target price to receive instant alerts whenever verified local prices drop.
