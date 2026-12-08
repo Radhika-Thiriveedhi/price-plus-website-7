@@ -26,3 +26,17 @@ def test_public_html_views_render_200(client, sample_world):
         f"/price-history/{v.id}/trend",
     ):
         assert client.get(url).status_code == 200, f"Public GET failed: {url}"
+
+
+def test_authenticated_html_views_render_200(client, sample_world):
+    login_as(client, "owner@test.local")
+    for url in ("/prices/add", "/products/add", "/shops/add", "/dashboard/shop-owner"):
+        assert client.get(url).status_code == 200, f"Owner GET failed: {url}"
+
+    login_as(client, "cust1@test.local")
+    for url in ("/watchlist/", "/watchlist/add", "/price-reports/submit", "/price-reports/my-reports", "/profile/edit"):
+        assert client.get(url).status_code == 200, f"Customer GET failed: {url}"
+
+    login_as(client, "admin@test.local")
+    for url in ("/admin/users", "/admin/shops", "/admin/products", "/admin/categories", "/admin/price-reports", "/admin/verification-queue", "/admin/activity-logs"):
+        assert client.get(url).status_code == 200, f"Admin GET failed: {url}"
