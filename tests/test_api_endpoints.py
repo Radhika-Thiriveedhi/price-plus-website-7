@@ -62,3 +62,14 @@ def test_price_reports_json_api(client, sample_world):
     res = client.get("/price-reports/api/list?status=pending")
     assert res.status_code == 200
     assert res.get_json()["count"] >= 1
+
+
+def test_watchlist_json_api_authenticated(client, sample_world):
+    from app.services.watchlist_service import add_or_update_watchlist
+    from tests.conftest import login_as
+
+    add_or_update_watchlist(sample_world["cust1"].id, sample_world["var_1kg"].id, target_price=65.0)
+    login_as(client, "cust1@test.local")
+    res = client.get("/watchlist/api/list")
+    assert res.status_code == 200
+    assert res.get_json()["count"] == 1
