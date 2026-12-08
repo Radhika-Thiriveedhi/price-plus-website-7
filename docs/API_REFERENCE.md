@@ -12,3 +12,9 @@
 | `GET /price-reports/api/list` | Public | Recent community reports and confirmation counts |
 | `GET /watchlist/api/list` | Login Required | User watchlist status and target alerts |
 | `GET /admin/api/overview` | Admin Only | Queue backlog and moderation metrics |
+
+
+## CSV Exports
+- `GET /compare/<variant_id>/export` — Eligible comparison breakdown for an exact product variant.
+- `GET /price-history/<variant_id>/export` — 365-day chronological price movements.
+- `GET /reports/shop-performance/export` — Participating shop freshness and cheapest-win scorecards.
