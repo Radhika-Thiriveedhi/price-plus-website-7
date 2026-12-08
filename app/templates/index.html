@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}PricePulse — Real Local Shop Prices, Verified Daily{% endblock %}
+
+{% block content %}
+<section class="pp-hero py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="pp-hero-eyebrow mb-3">
+          <span class="rounded-circle d-inline-block" style="width:8px;height:8px;background:var(--pp-forest);"></span>
+          Local Store Ledger &bull; Exact Pack Sizes Only
+        </span>
+        <h1 class="display-5 fw-bold font-editorial mb-3">
+          Compare everyday prices at shops down your street.
+        </h1>
+        <p class="lead mb-4" style="color: var(--pp-ink-muted);">
+          Check verified aisle tags from participating kirana stores and mini-marts before you step out. Every price shows when it was updated, who reported it, and never mixes a 500 g pack with a 1 kg bag.
+        </p>
+
+        <form action="{{ url_for('product.search_results') }}" method="get" class="pp-card p-2 mb-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-sm-7">
+              <input type="text" name="q" class="form-control border-0" placeholder="Search Sona Masoori Rice, Fortune Oil, Milk..." required>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" name="area" class="form-control border-0 bg-light" placeholder="Neighborhood">
+            </div>
+            <div class="col-sm-2 d-grid">
+              <button type="submit" class="btn btn-primary">Compare</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center small">
+          <span class="fw-semibold" style="color: var(--pp-ink-soft);">Popular checks:</span>
+          {% for cat in categories[:4] %}
+            <a href="{{ url_for('category.category_products', slug=cat.slug) }}" class="pp-variant-chip">{{ cat.name }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="pp-card p-2">
+          <img src="{{ url_for('static', filename='images/hero-image.png') }}" alt="Live neighborhood rice price comparison across local stores" class="img-fluid rounded-3">
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-4">
+      <div class="col-6 col-md-3">
+        <div class="pp-stat-card">
+          <div class="pp-stat-label">Verified Shops</div>
+          <div class="pp-stat-value tabular-nums">{{ metrics.total_shops }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pp-stat-card accent">
+          <div class="pp-stat-label">Tracked Variants</div>
+          <div class="pp-stat-value tabular-nums">{{ metrics.total_variants }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pp-stat-card">
+          <div class="pp-stat-label">Live Shelf Tags</div>
+          <div class="pp-stat-value tabular-nums">{{ metrics.total_listings }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="pp-stat-card ochre">
+          <div class="pp-stat-label">Price History Logs</div>
+          <div class="pp-stat-value tabular-nums">{{ metrics.total_history }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Today's Verified Savings</span>
+      <h2 class="h3 font-editorial fw-bold mb-1">Lowest Verified Everyday Staples</h2>
+      <p class="small mb-0" style="color: var(--pp-ink-muted);">
+        Ranked exclusively from verified, in-stock, non-stale listings (stale &gt;7 days and unverified reports excluded).
+      </p>
+    </div>
+    <a href="{{ url_for('comparison.cheapest_shops') }}" class="btn btn-outline-primary btn-sm">See All Cheapest Deals</a>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product &amp; Exact Variant</th>
+            <th>Lowest Eligible Shop</th>
+            <th>Lowest Price</th>
+            <th>Freshness</th>
+            <th>Price Spread</th>
+            <th class="text-end">Compare</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for deal in deals %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ deal.product.display_title }}</div>
+                <div class="small" style="color: var(--pp-ink-soft);">{{ deal.variant.variant_name }} &bull; {{ deal.shop_count }} shops</div>
+              </td>
+              <td>
+                <a href="{{ url_for('shop.shop_details', shop_id=deal.lowest.shop.id) }}" class="fw-semibold">{{ deal.lowest.shop.name }}</a>
+                <div class="small" style="color: var(--pp-ink-soft);">{{ deal.lowest.shop.neighborhood }}</div>
+              </td>
+              <td>
+                <span class="fs-5 fw-bold text-forest price-num">{{ deal.lowest.formatted_price }}</span>
+                <div class="small text-muted price-num">{{ deal.lowest.unit_price_formatted }}</div>
+              </td>
+              <td>
+                <span class="pp-badge {{ deal.lowest.freshness.badge_class }}">{{ deal.lowest.freshness.status }}</span>
+                <div class="small mt-1" style="color: var(--pp-ink-soft);">{{ deal.lowest.freshness.age_label }}</div>
+              </td>
+              <td>
+                {% if deal.max_savings > 0 %}
+                  <span class="fw-semibold text-terracotta price-num">Save {{ deal.max_savings | currency }}</span>
+                  <div class="small" style="color: var(--pp-ink-soft);">up to {{ deal.savings_percent }}% vs highest</div>
+                {% else %}
+                  <span class="small" style="color: var(--pp-ink-soft);">Single active quote</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('comparison.compare_variant', variant_id=deal.variant.id) }}" class="btn btn-sm btn-primary">Compare</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center py-4">No active price deals found yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="py-5" style="background-color: var(--pp-surface-alt); border-top: 1px solid var(--pp-border); border-bottom: 1px solid var(--pp-border);">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h4 font-editorial fw-bold mb-0">Participating Neighborhood Shops</h3>
+          <a href="{{ url_for('shop.shop_list') }}" class="small fw-semibold">All shops &rarr;</a>
+        </div>
+        <div class="row g-3">
+          {% for shop in featured_shops %}
+            <div class="col-md-6">
+              <div class="pp-card pp-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <span class="pp-shop-type-tag">{{ shop.shop_type }}</span>
+                    <span class="pp-badge badge-status-verified">Verified</span>
+                  </div>
+                  <h4 class="h6 fw-bold mb-1">
+                    <a href="{{ url_for('shop.shop_details', shop_id=shop.id) }}" class="text-dark">{{ shop.name }}</a>
+                  </h4>
+                  <p class="small mb-2" style="color: var(--pp-ink-muted);">{{ shop.neighborhood }}, {{ shop.city }} &bull; {{ shop.opening_hours }}</p>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+                  <span style="color: var(--pp-ink-soft);">{{ shop.active_listings_count }} items listed</span>
+                  <a href="{{ url_for('shop.shop_products', shop_id=shop.id) }}" class="fw-semibold">View Prices</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="h4 font-editorial fw-bold mb-0">Community Price Feed</h3>
+          <a href="{{ url_for('price_report.report_list') }}" class="small fw-semibold">Verify reports &rarr;</a>
+        </div>
+        <div class="pp-card p-3 d-grid gap-3">
+          {% for item in recent_reports %}
+            {% set rep = item.report %}
+            <div class="pb-3 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-semibold small">{{ rep.variant.full_label }}</a>
+                  <div class="small" style="color: var(--pp-ink-soft);">{{ rep.shop.name }} &bull; {{ item.freshness.age_label }}</div>
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</div>
+                  <span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span>
+                </div>
+              </div>
+              <div class="small mt-1" style="color: var(--pp-ink-muted);">
+                {{ rep.confirm_count }} confirmations &bull; {{ rep.flag_count }} flags
+              </div>
+            </div>
+          {% endfor %}
+          <a href="{{ url_for('price_report.submit_report') }}" class="btn btn-accent w-100">Spot a Shelf Change? Report a Price</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Profile | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="pp-card p-4 text-center">
+        {% if current_user.avatar_filename %}
+          <img src="{{ url_for('home.media_file', folder='product_images', filename=current_user.avatar_filename) }}" alt="Avatar" class="rounded-circle mb-3" width="96" height="96" style="object-fit:cover;">
+        {% else %}
+          <img src="{{ url_for('static', filename='images/default-avatar.png') }}" alt="Avatar" class="rounded-circle mb-3" width="96" height="96">
+        {% endif %}
+        <h1 class="h4 font-editorial fw-bold mb-1">{{ current_user.full_name }}</h1>
+        <p class="small mb-2" style="color: var(--pp-ink-soft);">@{{ current_user.username }} &bull; {{ current_user.role_label }}</p>
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <span class="pp-badge badge-fresh">Trust Score: {{ profile.trust_score }}</span>
+          <span class="pp-badge badge-source-owner">{{ profile.accuracy_rate }}% Accuracy</span>
+        </div>
+        {% if profile.bio %}
+          <p class="small mb-3" style="color: var(--pp-ink-muted);">{{ profile.bio }}</p>
+        {% endif %}
+        <a href="{{ url_for('profile.edit_profile') }}" class="btn btn-primary w-100">Edit Profile &amp; Alerts</a>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="pp-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Neighborhood &amp; Preferences</h2>
+        <div class="row g-3 small">
+          <div class="col-sm-6"><strong>Email:</strong> {{ current_user.email }}</div>
+          <div class="col-sm-6"><strong>Phone:</strong> {{ current_user.phone or "Not provided" }}</div>
+          <div class="col-sm-6"><strong>Neighborhood:</strong> {{ profile.neighborhood or "Not set" }}</div>
+          <div class="col-sm-6"><strong>City / PIN:</strong> {{ profile.city or "—" }} {{ profile.pincode or "" }}</div>
+          <div class="col-sm-6"><strong>Search Radius:</strong> {{ profile.preferred_radius_km }} km</div>
+          <div class="col-sm-6"><strong>Currency:</strong> {{ profile.preferred_currency }}</div>
+        </div>
+      </div>
+
+      <div class="pp-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Recent Price Contributions</h2>
+          <a href="{{ url_for('price_report.my_reports') }}" class="small fw-semibold">All Reports &rarr;</a>
+        </div>
+        {% for rep in recent_reports %}
+          <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div>
+              <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-semibold small">{{ rep.variant.full_label }}</a>
+              <div class="small text-muted">{{ rep.shop.name }}</div>
+            </div>
+            <div class="text-end">
+              <span class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</span>
+              <span class="pp-badge badge-status-{{ rep.status }} ms-1">{{ rep.status|title }}</span>
+            </div>
+          </div>
+        {% else %}
+          <p class="small mb-0 text-muted">No reports submitted yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+/* Responsive layout polish */
+
+@media (max-width: 768px) {
+  .pp-stat-value {
+    font-size: 1.4rem;
+  }
+
+  .pp-hero {
+    padding-top: 1.8rem !important;
+    padding-bottom: 1.8rem !important;
+  }
+
+  .pp-table thead th,
+  .pp-table tbody td {
+    padding: 0.6rem 0.55rem;
+    font-size: 0.88rem;
+  }
+
+  .pp-lowest-banner {
+    padding: 1.1rem;
+  }
+}

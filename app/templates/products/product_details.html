@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ product.display_title }} | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="small mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('product.product_list') }}">Products</a></li>
+      {% if product.category %}
+        <li class="breadcrumb-item"><a href="{{ url_for('category.category_products', slug=product.category.slug) }}">{{ product.category.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active">{{ product.display_title }}</li>
+    </ol>
+  </nav>
+
+  <div class="pp-card p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-3">
+        {% if product.image_filename %}
+          <img src="{{ url_for('home.media_file', folder='product_images', filename=product.image_filename) }}" alt="{{ product.display_title }}" class="pp-product-thumb">
+        {% else %}
+          <img src="{{ url_for('static', filename='images/default-product.png') }}" alt="{{ product.display_title }}" class="pp-product-thumb">
+        {% endif %}
+      </div>
+      <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <span class="pp-shop-type-tag mb-2">{{ product.category.name if product.category else 'General' }}</span>
+            <h1 class="h2 font-editorial fw-bold mb-1">{{ product.display_title }}</h1>
+            <p class="small mb-2" style="color: var(--pp-ink-soft);">Brand: <strong>{{ product.brand }}</strong> {% if product.sku_code %}&bull; SKU: {{ product.sku_code }}{% endif %}</p>
+            {% if product.description %}
+              <p class="mb-0" style="color: var(--pp-ink-muted);">{{ product.description }}</p>
+            {% endif %}
+          </div>
+          {% if current_user.is_authenticated and (current_user.is_shop_owner or current_user.is_admin) %}
+            <a href="{{ url_for('product.edit_product', product_id=product.id) }}" class="btn btn-sm btn-warm">Edit Product</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 font-editorial fw-bold mb-0">Available Pack Sizes &amp; Exact Comparisons</h2>
+    <span class="small" style="color: var(--pp-ink-soft);">Each pack size is compared independently for accuracy</span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% for item in variant_summaries %}
+      {% set v = item.variant %}
+      <div class="col-md-6">
+        <div class="pp-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h3 class="h5 fw-bold mb-0">{{ v.variant_name }}</h3>
+                <div class="small" style="color: var(--pp-ink-soft);">{{ v.unit_spec }}{% if v.mrp %} &bull; MRP {{ v.mrp | currency }}{% endif %}</div>
+              </div>
+              {% if item.lowest_listing %}
+                <div class="text-end">
+                  <div class="fs-4 fw-bold text-forest price-num">{{ item.lowest_listing.current_price | currency(item.lowest_listing.currency) }}</div>
+                  <div class="small text-muted price-num">{{ item.lowest_unit_price | currency }}/{{ v.base_unit }}</div>
+                </div>
+              {% else %}
+                <span class="pp-badge badge-warn">No fresh quote</span>
+              {% endif %}
+            </div>
+
+            {% if item.lowest_listing %}
+              <div class="p-2 rounded-2 mb-3 small" style="background-color: var(--pp-surface-alt);">
+                Lowest at <strong>{{ item.lowest_listing.shop.name }}</strong> ({{ item.lowest_listing.shop.neighborhood }})
+                <span class="pp-badge {{ item.lowest_freshness.badge_class }} ms-1">{{ item.lowest_freshness.age_label }}</span>
+                <div class="mt-1 text-muted">{{ item.eligible_count }} eligible verified shop(s)</div>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('comparison.compare_variant', variant_id=v.id) }}" class="btn btn-sm btn-primary">Compare Shops</a>
+            <a href="{{ url_for('price_history.product_price_history', variant_id=v.id) }}" class="btn btn-sm btn-outline-primary">Price History</a>
+            <a href="{{ url_for('price_report.submit_report', variant_id=v.id) }}" class="btn btn-sm btn-outline-accent">Report Price</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if current_user.is_authenticated and (current_user.is_shop_owner or current_user.is_admin) %}
+    <div class="pp-card-warm p-4">
+      <h3 class="h6 fw-bold mb-3">Quick Add New Variant for {{ product.display_title }}</h3>
+      <form method="post" action="{{ url_for('product.add_variant', product_id=product.id) }}" class="row g-2 align-items-end">
+        {{ variant_form.hidden_tag() }}
+        <div class="col-md-3">
+          {{ variant_form.variant_name.label(class="form-label small fw-semibold") }}
+          {{ variant_form.variant_name(class="form-control form-control-sm", placeholder="e.g., 2 kg Pack") }}
+        </div>
+        <div class="col-md-2">
+          {{ variant_form.quantity_value.label(class="form-label small fw-semibold") }}
+          {{ variant_form.quantity_value(class="form-control form-control-sm") }}
+        </div>
+        <div class="col-md-2">
+          {{ variant_form.unit.label(class="form-label small fw-semibold") }}
+          {{ variant_form.unit(class="form-select form-select-sm") }}
+        </div>
+        <div class="col-md-2">
+          {{ variant_form.packaging_type.label(class="form-label small fw-semibold") }}
+          {{ variant_form.packaging_type(class="form-select form-select-sm") }}
+        </div>
+        <div class="col-md-2">
+          {{ variant_form.mrp.label(class="form-label small fw-semibold") }}
+          {{ variant_form.mrp(class="form-control form-control-sm", placeholder="MRP") }}
+        </div>
+        <div class="col-md-1 d-grid">
+          <button type="submit" class="btn btn-sm btn-primary">Add</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

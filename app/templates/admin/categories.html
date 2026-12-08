@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admin: Categories | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('dashboard.admin_dashboard') }}" class="small">&larr; Admin Dashboard</a>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-4">Manage Product Categories</h1>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="pp-card p-4">
+        <h2 class="h5 fw-bold mb-3">Create New Category</h2>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.name.label(class="form-label small fw-semibold") }}
+            {{ form.name(class="form-control", placeholder="e.g., Fresh Produce") }}
+          </div>
+          <div class="mb-3">
+            {{ form.description.label(class="form-label small fw-semibold") }}
+            {{ form.description(class="form-control", rows=2) }}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-7">
+              {{ form.icon_name.label(class="form-label small fw-semibold") }}
+              {{ form.icon_name(class="form-select") }}
+            </div>
+            <div class="col-5">
+              {{ form.display_order.label(class="form-label small fw-semibold") }}
+              {{ form.display_order(class="form-control") }}
+            </div>
+          </div>
+          <div class="form-check mb-3">
+            {{ form.is_active(class="form-check-input") }}
+            {{ form.is_active.label(class="form-check-label small") }}
+          </div>
+          {{ form.submit(class="btn btn-primary w-100") }}
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="pp-card overflow-hidden">
+        <table class="table pp-table mb-0">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Products</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in categories %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ c.name }}</div>
+                  <div class="small text-muted">{{ c.description or '' }}</div>
+                </td>
+                <td class="tabular-nums">{{ c.active_product_count }}</td>
+                <td><span class="pp-badge {% if c.is_active %}badge-fresh{% else %}badge-stale{% endif %}">{{ "Active" if c.is_active else "Inactive" }}</span></td>
+                <td class="text-end">
+                  <form method="post" action="{{ url_for('admin.toggle_category', category_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-warm">{{ "Disable" if c.is_active else "Enable" }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

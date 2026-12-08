@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PricePulse — Local Price Comparison & Community Reporting{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/products.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/shops.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/comparison.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg pp-navbar sticky-top py-2">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('home.index') }}">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="PricePulse" width="32" height="32" class="rounded-2">
+      <span class="pp-brand-text">PricePulse<span class="pp-brand-dot">.</span></span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link pp-nav-link {% if request.endpoint and 'comparison' in request.endpoint %}active{% endif %}" href="{{ url_for('comparison.cheapest_shops') }}">Cheapest Today</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pp-nav-link {% if request.endpoint and request.endpoint.startswith('product.') %}active{% endif %}" href="{{ url_for('product.product_list') }}">Products</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pp-nav-link {% if request.endpoint and request.endpoint.startswith('shop.') %}active{% endif %}" href="{{ url_for('shop.shop_list') }}">Local Shops</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pp-nav-link {% if request.endpoint and request.endpoint.startswith('price_report.') %}active{% endif %}" href="{{ url_for('price_report.report_list') }}">Community Reports</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link pp-nav-link {% if request.endpoint and request.endpoint.startswith('report.') %}active{% endif %}" href="{{ url_for('report.reports_dashboard') }}">Market Insights</a>
+        </li>
+      </ul>
+
+      <form class="d-flex me-lg-3 my-2 my-lg-0" action="{{ url_for('product.search_results') }}" method="get">
+        <div class="input-group input-group-sm">
+          <input class="form-control" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search rice, oil, soap..." aria-label="Search products">
+          <button class="btn btn-warm" type="submit">Find</button>
+        </div>
+      </form>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('price_report.submit_report') }}" class="btn btn-sm btn-accent">+ Report Price</a>
+          {% if current_user.is_shop_owner or current_user.is_admin %}
+            <a href="{{ url_for('price.add_price') }}" class="btn btn-sm btn-outline-primary">Update Shelf Price</a>
+          {% endif %}
+          <a href="{{ url_for('notification.list_notifications') }}" class="btn btn-sm btn-warm position-relative" title="Notifications">
+            Alerts
+            {% if current_user.unread_notifications_count > 0 %}
+              <span class="badge rounded-pill ms-1" style="background-color: var(--pp-terracotta); color: #fff;">{{ current_user.unread_notifications_count }}</span>
+            {% endif %}
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span>{{ current_user.full_name.split(' ')[0] }}</span>
+              <span class="badge rounded-pill" style="background-color: var(--pp-surface-alt); color: var(--pp-ink);">{{ current_user.role_label }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+              <li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}">My Dashboard</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('watchlist.index') }}">My Watchlist</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('price_report.my_reports') }}">My Price Reports</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('profile.view_profile') }}">Profile &amp; Preferences</a></li>
+              {% if current_user.is_admin %}
+                <li><hr class="dropdown-divider"></li>
+                <li class="dropdown-header">Administration</li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.verification_queue') }}">Verification Queue ({{ pending_queue_count }})</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.shops') }}">Manage Shops ({{ pending_shops_count }} pending)</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.users') }}">Manage Users</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.categories') }}">Manage Categories</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.activity_logs') }}">Activity Logs</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="dropdown-item text-terracotta fw-semibold">Sign Out</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary">Sign In</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-primary">Join Free</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="flex-grow-1">
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% set bs_cat = 'danger' if category == 'error' else category %}
+          <div class="alert alert-{{ bs_cat }} alert-dismissible fade show {% if bs_cat in ['success', 'info'] %}pp-auto-dismiss{% endif %}" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="pp-footer mt-5 py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="PricePulse" width="28" height="28" class="rounded-2">
+          <span class="fs-5 fw-bold text-white font-editorial">PricePulse<span class="pp-brand-dot">.</span></span>
+        </div>
+        <p class="small mb-3" style="color: #C7C1B5;">
+          Neighborhood price ledger helping households compare exact product variants across nearby kirana stores, mini-marts, and supermarkets—kept honest by shop owners and local shoppers.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="pp-badge badge-fresh">0–3d Recent</span>
+          <span class="pp-badge badge-warn">4–7d Needs Check</span>
+          <span class="pp-badge badge-stale">&gt;7d Stale (Excluded)</span>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Shoppers</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('comparison.cheapest_shops') }}">Cheapest Shops Today</a></li>
+          <li><a href="{{ url_for('product.product_list') }}">Browse Products</a></li>
+          <li><a href="{{ url_for('category.category_list') }}">Categories</a></li>
+          <li><a href="{{ url_for('price_report.submit_report') }}">Report Shelf Price</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Shopkeepers &amp; Data</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('auth.shop_register') }}">Register Your Shop</a></li>
+          <li><a href="{{ url_for('shop.shop_list') }}">Participating Stores</a></li>
+          <li><a href="{{ url_for('report.price_analysis') }}">Price Spread Analysis</a></li>
+          <li><a href="{{ url_for('report.shop_performance') }}">Shop Freshness Scorecards</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Trust &amp; Info</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{{ url_for('home.about') }}">How Price Verification Works</a></li>
+          <li><a href="{{ url_for('price_report.report_list') }}">Community Verification Feed</a></li>
+          <li><a href="{{ url_for('home.contact') }}">Contact &amp; Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="my-4" style="border-color: rgba(255,255,255,0.14);">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small" style="color: #A8A296;">
+      <span>&copy; 2026 PricePulse Neighborhood Ledger. Zero paid APIs, 100% local transparency.</span>
+      <span>Built with Python, Flask, SQLite &amp; Bootstrap 5</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+<script src="{{ url_for('static', filename='js/price.js') }}"></script>
+<script src="{{ url_for('static', filename='js/comparison.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/price_history.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

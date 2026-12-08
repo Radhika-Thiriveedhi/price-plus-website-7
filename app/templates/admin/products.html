@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin: Products | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a href="{{ url_for('dashboard.admin_dashboard') }}" class="small">&larr; Admin Dashboard</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">Manage Catalog Products</h1>
+    </div>
+    <a href="{{ url_for('product.add_product') }}" class="btn btn-sm btn-primary">+ Add Product</a>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Variants</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td>
+                <a href="{{ url_for('product.product_details', product_id=p.id) }}" class="fw-bold">{{ p.display_title }}</a>
+                <div class="small text-muted">{{ p.brand }}</div>
+              </td>
+              <td class="small">{{ p.category.name if p.category else '—' }}</td>
+              <td class="small">{{ p.variants|length }}</td>
+              <td><span class="pp-badge {% if p.is_active %}badge-fresh{% else %}badge-stale{% endif %}">{{ "Active" if p.is_active else "Archived" }}</span></td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('admin.toggle_product', product_id=p.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-warm">{{ "Archive" if p.is_active else "Restore" }}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

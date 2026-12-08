@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Shop Owner Dashboard | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Shopkeeper Console</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Manage Your Shop Prices</h1>
+      <p class="small mb-0" style="color: var(--pp-ink-muted);">Keep aisle prices current so customers trust your listings in comparisons.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('price.add_price') }}" class="btn btn-primary">+ List / Update Price</a>
+      <a href="{{ url_for('product.add_product') }}" class="btn btn-outline-primary">+ Add Product</a>
+      <a href="{{ url_for('shop.add_shop') }}" class="btn btn-warm">+ Add Shop</a>
+    </div>
+  </div>
+
+  {% if managed_shops %}
+    <div class="row g-3 mb-4">
+      {% for shop in managed_shops %}
+        <div class="col-md-4">
+          <div class="pp-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="pp-shop-type-tag">{{ shop.shop_type }}</span>
+              <span class="pp-badge badge-status-{{ shop.verification_status }}">{{ shop.verification_status|title }}</span>
+            </div>
+            <h2 class="h6 fw-bold mb-1">{{ shop.name }}</h2>
+            <p class="small mb-3" style="color: var(--pp-ink-muted);">{{ shop.neighborhood }} &bull; {{ shop.active_listings_count }} items</p>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('shop.shop_products', shop_id=shop.id) }}" class="btn btn-sm btn-primary">Inventory</a>
+              <a href="{{ url_for('shop.edit_shop', shop_id=shop.id) }}" class="btn btn-sm btn-warm">Edit Info</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-4">
+        <div class="pp-stat-card">
+          <div class="pp-stat-label">Recent (0–3d)</div>
+          <div class="pp-stat-value tabular-nums">{{ freshness_summary.recent }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="pp-stat-card ochre">
+          <div class="pp-stat-label">Needs Check (4–7d)</div>
+          <div class="pp-stat-value tabular-nums">{{ freshness_summary.needs_confirmation }}</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="pp-stat-card accent">
+          <div class="pp-stat-label">Stale (&gt;7d)</div>
+          <div class="pp-stat-value tabular-nums">{{ freshness_summary.stale }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="pp-card p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="h5 fw-bold mb-0">{{ selected_shop.name }} — Quick Shelf Price Manager</h2>
+            <input type="text" class="form-control form-control-sm" style="max-width:220px;" data-table-filter="#ownerInventoryTable" placeholder="Filter listed items...">
+          </div>
+          <div class="table-responsive">
+            <table id="ownerInventoryTable" class="table pp-table mb-0">
+              <thead>
+                <tr>
+                  <th>Product &amp; Variant</th>
+                  <th>Freshness</th>
+                  <th>Quick Price Update</th>
+                  <th>Stock</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in inventory %}
+                  {% set sp = row.listing %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold small">{{ row.product.display_title }}</div>
+                      <div class="small" style="color: var(--pp-ink-soft);">{{ row.variant.variant_name }}</div>
+                    </td>
+                    <td>
+                      <span class="pp-badge {{ row.freshness.badge_class }}">{{ row.freshness.status }}</span>
+                      <div class="small" style="color: var(--pp-ink-soft);">{{ row.freshness.age_label }}</div>
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('shop_product.quick_price_update', listing_id=sp.id) }}" class="d-flex gap-1 align-items-center pp-quick-price-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="number" step="0.01" min="0.5" name="price" value="{{ '%.2f'|format(sp.current_price) }}" class="form-control form-control-sm pp-quick-price-input">
+                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                      </form>
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('shop_product.toggle_stock', listing_id=sp.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm {% if sp.in_stock %}btn-warm{% else %}btn-outline-accent{% endif %}">
+                          {{ "In Stock" if sp.in_stock else "Out" }}
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center py-4">No products listed yet. <a href="{{ url_for('price.add_price') }}">Add your first price</a>.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="pp-card p-3">
+          <h2 class="h5 fw-bold mb-3">Community Reports for Your Shops</h2>
+          {% for item in incoming_reports %}
+            {% set rep = item.report %}
+            <div class="p-2 mb-2 rounded-2 border">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-semibold small">{{ rep.variant.full_label }}</a>
+                <span class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</span>
+              </div>
+              <div class="small mt-1" style="color: var(--pp-ink-soft);">
+                {{ rep.shop.name }} &bull; <span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span>
+              </div>
+            </div>
+          {% else %}
+            <p class="small mb-0" style="color: var(--pp-ink-muted);">No community price reports on your shops yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="pp-card p-5 text-center">
+      <h2 class="h4 font-editorial fw-bold mb-2">No shop linked yet</h2>
+      <p class="small mb-3" style="color: var(--pp-ink-muted);">Register your neighborhood shop to begin listing product prices.</p>
+      <a href="{{ url_for('shop.add_shop') }}" class="btn btn-primary">Register a Shop</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

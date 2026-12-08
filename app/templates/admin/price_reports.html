@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin: All Price Reports | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a href="{{ url_for('dashboard.admin_dashboard') }}" class="small">&larr; Admin Dashboard</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">All Community Price Reports</h1>
+    </div>
+    <a href="{{ url_for('admin.verification_queue') }}" class="btn btn-sm btn-accent">Open Verification Queue</a>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product &amp; Shop</th>
+            <th>Reported</th>
+            <th>Reporter</th>
+            <th>Votes</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in reports %}
+            {% set r = item.report %}
+            <tr>
+              <td class="small">#{{ r.id }}</td>
+              <td>
+                <div class="fw-semibold">{{ r.variant.full_label }}</div>
+                <div class="small text-muted">{{ r.shop.name }}</div>
+              </td>
+              <td class="fw-bold price-num">{{ r.reported_price | currency(r.currency) }}</td>
+              <td class="small">{{ r.reporter.full_name }}</td>
+              <td class="small">{{ r.confirm_count }}C / {{ r.flag_count }}F</td>
+              <td><span class="pp-badge badge-status-{{ r.status }}">{{ r.status|title }}</span></td>
+              <td class="text-end"><a href="{{ url_for('price_report.report_details', report_id=r.id) }}" class="btn btn-sm btn-warm">Inspect</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

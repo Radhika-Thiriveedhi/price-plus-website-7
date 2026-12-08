@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}How PricePulse Works — Trust &amp; Freshness Standards{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <span class="text-uppercase small fw-bold text-terracotta">Our Comparison Principles</span>
+      <h1 class="display-6 font-editorial fw-bold mt-1 mb-3">Built for honest, everyday local shopping.</h1>
+      <p class="lead mb-4" style="color: var(--pp-ink-muted);">
+        PricePulse connects neighborhood shoppers and trusted local shopkeepers without hidden commissions, paid rankings, or confusing pack mismatches.
+      </p>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-6">
+          <div class="pp-card p-4 h-100">
+            <h2 class="h5 fw-bold text-forest">1. Equivalent Variants Only</h2>
+            <p class="small mb-0" style="color: var(--pp-ink-muted);">
+              We never compare a 500 g pouch against a 1 kg bag. Every comparison table groups strictly identical brands, pack sizes, and packaging—and calculates standardized unit prices (₹/kg or ₹/L) alongside.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="pp-card p-4 h-100">
+            <h2 class="h5 fw-bold text-forest">2. Transparent Price Freshness</h2>
+            <p class="small mb-2" style="color: var(--pp-ink-muted);">
+              Every listed price displays its exact update date and source:
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="pp-badge badge-fresh">0–{{ recent_days }} days: Recent</span>
+              <span class="pp-badge badge-warn">{{ recent_days + 1 }}–{{ confirm_days }} days: Needs confirmation</span>
+              <span class="pp-badge badge-stale">&gt;{{ confirm_days }} days: Stale</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="pp-card p-4 h-100">
+            <h2 class="h5 fw-bold text-forest">3. Reported vs. Verified Separation</h2>
+            <p class="small mb-0" style="color: var(--pp-ink-muted);">
+              When a shopper submits a price observation or bill photo, it is logged separately as a community report. It never silently overwrites a shop owner's verified price until confirmed and approved by moderators.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="pp-card p-4 h-100">
+            <h2 class="h5 fw-bold text-forest">4. Eligible Cheapest Ranking</h2>
+            <p class="small mb-0" style="color: var(--pp-ink-muted);">
+              Rejected, expired, out-of-stock, and stale (&gt;{{ confirm_days }} days) listings are excluded from our "Lowest Listed Price" highlight so you never walk into a store chasing an outdated tag.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pp-card-warm p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <h3 class="h5 fw-bold mb-1">Run a local kirana, dairy, or utility shop?</h3>
+          <p class="small mb-0" style="color: var(--pp-ink-muted);">Register your store to publish verified shelf prices and attract nearby regular shoppers.</p>
+        </div>
+        <a href="{{ url_for('auth.shop_register') }}" class="btn btn-primary">Register Your Shop</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+/* Product catalog and exact variant cards */
+
+.pp-product-thumb {
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+  border-radius: var(--pp-radius-sm);
+  background-color: var(--pp-surface-alt);
+  border: 1px solid var(--pp-border);
+}
+
+.pp-product-thumb-sm {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: var(--pp-radius-sm);
+  border: 1px solid var(--pp-border);
+}
+
+.pp-variant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--pp-surface-alt);
+  border: 1px solid var(--pp-border);
+  font-size: 0.8rem;
+  color: var(--pp-ink);
+  font-weight: 500;
+}
+
+.pp-variant-chip:hover,
+.pp-variant-chip.active {
+  background-color: var(--pp-forest);
+  border-color: var(--pp-forest);
+  color: #FFFFFF;
+}

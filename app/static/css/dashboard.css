@@ -1,0 +1,53 @@
+/* Dashboard layouts and stat ledgers */
+
+.pp-stat-card {
+  background-color: var(--pp-surface);
+  border: 1px solid var(--pp-border);
+  border-left: 4px solid var(--pp-forest);
+  border-radius: var(--pp-radius);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--pp-shadow-sm);
+}
+
+.pp-stat-card.accent {
+  border-left-color: var(--pp-terracotta);
+}
+
+.pp-stat-card.ochre {
+  border-left-color: var(--pp-ochre);
+}
+
+.pp-stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--pp-ink);
+  line-height: 1.15;
+}
+
+.pp-stat-label {
+  font-size: 0.82rem;
+  color: var(--pp-ink-soft);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pp-sidebar-nav .list-group-item {
+  background-color: var(--pp-surface);
+  border-color: var(--pp-border);
+  color: var(--pp-ink-muted);
+  font-weight: 500;
+  padding: 0.68rem 1rem;
+}
+
+.pp-sidebar-nav .list-group-item.active {
+  background-color: var(--pp-forest);
+  border-color: var(--pp-forest);
+  color: #FFFFFF;
+}
+
+.pp-quick-price-input {
+  max-width: 112px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

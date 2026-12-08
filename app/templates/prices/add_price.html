@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Add Shop Price | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="pp-card p-4 p-lg-5">
+        <span class="text-uppercase small fw-bold text-terracotta">Shopkeeper Price Entry</span>
+        <h1 class="h3 font-editorial fw-bold mt-1 mb-2">List or Update Verified Price</h1>
+        <p class="small mb-4" style="color: var(--pp-ink-muted);">
+          Saving a new price updates your shop's verified listing, appends an entry to price history, and alerts watchers on price drops.
+        </p>
+
+        <form method="post">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.shop_id.label(class="form-label small fw-semibold") }}
+            {{ form.shop_id(class="form-select") }}
+          </div>
+          <div class="mb-3">
+            {{ form.variant_id.label(class="form-label small fw-semibold") }}
+            {{ form.variant_id(class="form-select") }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-7">
+              {{ form.current_price.label(class="form-label small fw-semibold") }}
+              {{ form.current_price(class="form-control", placeholder="e.g., 65.00") }}
+              {% for err in form.current_price.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-5">
+              {{ form.currency.label(class="form-label small fw-semibold") }}
+              {{ form.currency(class="form-select") }}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.notes.label(class="form-label small fw-semibold") }}
+            {{ form.notes(class="form-control", placeholder="e.g., New harvest batch or weekend shelf discount") }}
+          </div>
+          <div class="form-check mb-4">
+            {{ form.in_stock(class="form-check-input") }}
+            {{ form.in_stock.label(class="form-check-label small") }}
+          </div>
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('dashboard.shop_owner_dashboard') }}" class="btn btn-warm">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Product Categories | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <span class="text-uppercase small fw-bold text-terracotta">Browse Aisles</span>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-4">Product Categories</h1>
+
+  <div class="row g-4">
+    {% for cat in categories %}
+      <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('category.category_products', slug=cat.slug) }}" class="pp-card pp-card-hover p-4 d-block h-100 text-decoration-none">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 fw-bold text-dark mb-0">{{ cat.name }}</h2>
+            <span class="pp-badge badge-fresh">{{ cat.active_product_count }} items</span>
+          </div>
+          <p class="small mb-0" style="color: var(--pp-ink-muted);">{{ cat.description or 'Everyday neighborhood essentials' }}</p>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

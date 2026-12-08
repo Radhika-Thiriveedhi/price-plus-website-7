@@ -1,0 +1,143 @@
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
+
+from app.forms.price_forms import ShopPriceForm
+from app.models.product import Product
+from app.models.product_variant import ProductVariant
+from app.models.shop import Shop
+from app.models.shop_product import ShopProduct
+from app.services.price_service import upsert_shop_price
+from app.utils.date_helpers import get_price_freshness
+from app.utils.decorators import shop_owner_required
+from app.utils.permissions import can_update_shop_price, get_user_managed_shops
+
+price_bp = Blueprint("price", __name__, url_prefix="/prices")
+
+
+@price_bp.route("/")
+def price_list():
+    query = (request.args.get("q") or "").strip().lower()
+    freshness_filter = request.args.get("freshness", "")
+    shop_id = request.args.get("shop_id", type=int)
+
+    q = (
+        ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
+        .join(ProductVariant, ProductVariant.id == ShopProduct.variant_id)
+        .join(Product, Product.id == ProductVariant.product_id)
+        .filter(
+            ShopProduct.is_active.is_(True),
+            Shop.is_active.is_(True),
+            Shop.verification_status == "approved",
+        )
+        .order_by(ShopProduct.last_updated_at.desc())
+    )
+    if shop_id:
+        q = q.filter(ShopProduct.shop_id == shop_id)
+
+    rows = []
+    for sp in q.all():
+        haystack = f"{sp.variant.product.display_title} {sp.variant.variant_name} {sp.shop.name} {sp.shop.neighborhood}".lower()
+        if query and query not in haystack:
+            continue
+        fresh = get_price_freshness(sp.last_updated_at)
+        if freshness_filter and fresh["tier"] != freshness_filter:
+            continue
+        rows.append({"listing": sp, "freshness": fresh})
+
+    shops = (
+        Shop.query.filter_by(is_active=True, verification_status="approved")
+        .order_by(Shop.name.asc())
+        .all()
+    )
+    return render_template(
+        "prices/price_list.html",
+        rows=rows,
+        shops=shops,
+        query=request.args.get("q", ""),
+        freshness_filter=freshness_filter,
+        selected_shop=shop_id,
+    )
+
+
+@price_bp.route("/add", methods=["GET", "POST"])
+@shop_owner_required
+def add_price():
+    form = ShopPriceForm()
+    managed_shops = get_user_managed_shops(current_user)
+    if not managed_shops:
+        flash("Register or get assigned to a shop before listing prices.", "warning")
+        return redirect(url_for("shop.add_shop"))
+
+    form.shop_id.choices = [(s.id, f"{s.name} ({s.neighborhood})") for s in managed_shops]
+    variants = (
+        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
+        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
+        .order_by(Product.name.asc(), ProductVariant.normalized_base_qty.asc())
+        .all()
+    )
+    form.variant_id.choices = [(v.id, v.full_label) for v in variants]
+
+    if request.method == "GET":
+        if request.args.get("shop_id", type=int):
+            form.shop_id.data = request.args.get("shop_id", type=int)
+        if request.args.get("variant_id", type=int):
+            form.variant_id.data = request.args.get("variant_id", type=int)
+
+    if form.validate_on_submit():
+        shop = Shop.query.get_or_404(form.shop_id.data)
+        if not can_update_shop_price(current_user, shop):
+            abort(403)
+        try:
+            listing = upsert_shop_price(
+                shop_id=form.shop_id.data,
+                variant_id=form.variant_id.data,
+                price=form.current_price.data,
+                updated_by_id=current_user.id,
+                in_stock=form.in_stock.data,
+                price_source="shop_owner",
+                verification_status="verified",
+                note=form.notes.data,
+                currency=form.currency.data,
+            )
+            flash(
+                f"Saved verified price for {listing.variant.full_label} at {shop.name}.",
+                "success",
+            )
+            return redirect(url_for("comparison.compare_variant", variant_id=listing.variant_id))
+        except ValueError as exc:
+            flash(str(exc), "danger")
+
+    return render_template("prices/add_price.html", form=form)
+
+
+@price_bp.route("/update/<int:listing_id>", methods=["GET", "POST"])
+@shop_owner_required
+def update_price(listing_id: int):
+    listing = ShopProduct.query.get_or_404(listing_id)
+    if not can_update_shop_price(current_user, listing.shop):
+        abort(403)
+
+    form = ShopPriceForm(obj=listing)
+    managed_shops = get_user_managed_shops(current_user)
+    form.shop_id.choices = [(s.id, f"{s.name} ({s.neighborhood})") for s in managed_shops]
+    form.variant_id.choices = [(listing.variant.id, listing.variant.full_label)]
+
+    if form.validate_on_submit():
+        try:
+            upsert_shop_price(
+                shop_id=listing.shop_id,
+                variant_id=listing.variant_id,
+                price=form.current_price.data,
+                updated_by_id=current_user.id,
+                in_stock=form.in_stock.data,
+                price_source="shop_owner",
+                verification_status="verified",
+                note=form.notes.data,
+                currency=form.currency.data,
+            )
+            flash("Listing price updated and recorded in price history.", "success")
+            return redirect(url_for("shop.shop_products", shop_id=listing.shop_id))
+        except ValueError as exc:
+            flash(str(exc), "danger")
+
+    return render_template("prices/update_price.html", form=form, listing=listing)

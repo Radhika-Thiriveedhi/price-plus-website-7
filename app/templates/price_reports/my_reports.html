@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Price Reports | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">My Contributions</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Submitted Price Reports</h1>
+    </div>
+    <a href="{{ url_for('price_report.submit_report') }}" class="btn btn-accent">+ New Price Report</a>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product &amp; Variant</th>
+            <th>Shop</th>
+            <th>Reported Price</th>
+            <th>Observed Date</th>
+            <th>Votes</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in reports %}
+            {% set rep = item.report %}
+            <tr>
+              <td class="fw-semibold">{{ rep.variant.full_label }}</td>
+              <td>{{ rep.shop.name }}</td>
+              <td class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</td>
+              <td class="small">{{ item.freshness.formatted_date }}</td>
+              <td class="small">{{ rep.confirm_count }} confirm / {{ rep.flag_count }} flag</td>
+              <td><span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span></td>
+              <td class="text-end"><a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="btn btn-sm btn-warm">View</a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="text-center py-4">You haven't submitted any reports yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

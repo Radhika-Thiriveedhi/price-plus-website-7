@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Contact PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-5">
+      <span class="text-uppercase small fw-bold text-terracotta">Neighborhood Support</span>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-3">Get in touch with PricePulse</h1>
+      <p style="color: var(--pp-ink-muted);">
+        Need help verifying a shop registration, reporting a mismatched variant, or organizing a local shopper drive? Send us a note.
+      </p>
+      <div class="pp-card-warm p-4 mt-4 d-grid gap-3 small">
+        <div>
+          <div class="fw-bold">Community Desk</div>
+          <div style="color: var(--pp-ink-muted);">support@pricepulse.local</div>
+        </div>
+        <div>
+          <div class="fw-bold">Shopkeeper Onboarding</div>
+          <div style="color: var(--pp-ink-muted);">Mon–Sat, 9:00 AM – 6:30 PM IST</div>
+        </div>
+        <div>
+          <div class="fw-bold">Moderation SLA</div>
+          <div style="color: var(--pp-ink-muted);">Flagged price reports reviewed within 24 hours</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="pp-card p-4">
+        <h2 class="h5 fw-bold mb-3">Send a Message</h2>
+        <form method="post" action="{{ url_for('home.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Your Name</label>
+            <input type="text" name="name" class="form-control" required placeholder="e.g., Ananya Rao">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <input type="email" name="email" class="form-control" required placeholder="you@example.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Topic</label>
+            <select name="topic" class="form-select">
+              <option value="General Inquiry">General Inquiry</option>
+              <option value="Shop Onboarding">Shop Onboarding</option>
+              <option value="Product Variant Correction">Product Variant Correction</option>
+              <option value="Disputed Price Report">Disputed Price Report</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Message</label>
+            <textarea name="message" rows="4" class="form-control" required placeholder="How can we help?"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

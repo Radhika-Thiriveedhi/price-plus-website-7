@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Market Insights &amp; Reports | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Neighborhood Analytics</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Market Insights &amp; Freshness Health</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('report.price_analysis') }}" class="btn btn-sm btn-primary">Price Spread Analysis</a>
+      <a href="{{ url_for('report.shop_performance') }}" class="btn btn-sm btn-outline-primary">Shop Performance</a>
+      <a href="{{ url_for('report.product_trends') }}" class="btn btn-sm btn-warm">Product Trends</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Recent Tags (0–3d)</div>
+        <div class="pp-stat-value tabular-nums text-forest">{{ metrics.freshness_counts.recent }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card ochre">
+        <div class="pp-stat-label">Needs Check (4–7d)</div>
+        <div class="pp-stat-value tabular-nums text-ochre">{{ metrics.freshness_counts.needs_confirmation }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card accent">
+        <div class="pp-stat-label">Stale Excluded (&gt;7d)</div>
+        <div class="pp-stat-value tabular-nums text-terracotta">{{ metrics.freshness_counts.stale }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Approved Reports</div>
+        <div class="pp-stat-value tabular-nums">{{ metrics.approved_reports }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="pp-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Largest Local Price Spreads</h2>
+          <a href="{{ url_for('report.price_analysis') }}" class="small fw-semibold">Full table &rarr;</a>
+        </div>
+        {% for row in top_analysis %}
+          <div class="py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+              <a href="{{ url_for('comparison.compare_variant', variant_id=row.variant.id) }}" class="fw-semibold small">{{ row.variant.full_label }}</a>
+              <span class="fw-bold text-terracotta small price-num">{{ row.lowest | currency }} – {{ row.highest | currency }}</span>
+            </div>
+            <div class="small text-muted">Lowest at {{ row.lowest_shop }} &bull; Save up to {{ row.spread_pct }}%</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="pp-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Top Shops by Cheapest Wins &amp; Freshness</h2>
+          <a href="{{ url_for('report.shop_performance') }}" class="small fw-semibold">All shops &rarr;</a>
+        </div>
+        {% for s in top_shops %}
+          <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div>
+              <a href="{{ url_for('shop.shop_details', shop_id=s.shop.id) }}" class="fw-semibold small">{{ s.shop.name }}</a>
+              <div class="small text-muted">{{ s.listing_count }} listings &bull; {{ s.freshness_score }}% recent</div>
+            </div>
+            <span class="pp-badge badge-fresh">{{ s.cheapest_wins }} lowest win(s)</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

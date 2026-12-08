@@ -1,0 +1,20 @@
+/* Neighborhood shops and verification badges */
+
+.pp-shop-header {
+  background: linear-gradient(120deg, #F5EFE3 0%, #FAF7F2 100%);
+  border: 1px solid var(--pp-border);
+  border-radius: var(--pp-radius);
+  padding: 1.5rem;
+}
+
+.pp-shop-type-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pp-terracotta-dark);
+  background-color: var(--pp-terracotta-soft);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}

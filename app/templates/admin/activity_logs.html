@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin: Activity Logs | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('dashboard.admin_dashboard') }}" class="small">&larr; Admin Dashboard</a>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-3">System Activity Audit Log</h1>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td class="small text-muted">{{ log.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+              <td class="small fw-semibold">{{ log.user.username if log.user else 'System' }}</td>
+              <td><span class="pp-badge badge-source-owner">{{ log.action }}</span></td>
+              <td class="small">{{ log.entity_type }} #{{ log.entity_id or '—' }}</td>
+              <td class="small">{{ log.details }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center py-4">No activity logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

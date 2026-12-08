@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Flask & Database
+instance/*.db
+*.sqlite
+*.sqlite3
+.env
+.flaskenv
+
+# Uploads & Exports runtime files
+uploads/product_images/*
+!uploads/product_images/.gitkeep
+uploads/price_evidence/*
+!uploads/price_evidence/.gitkeep
+uploads/shop_documents/*
+!uploads/shop_documents/.gitkeep
+exports/price_comparisons/*
+!exports/price_comparisons/.gitkeep
+exports/price_history/*
+!exports/price_history/.gitkeep
+exports/shop_reports/*
+!exports/shop_reports/.gitkeep
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

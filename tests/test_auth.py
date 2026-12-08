@@ -1,0 +1,63 @@
+from app.models.shop import Shop
+from app.models.user import User
+from tests.conftest import login_as
+
+
+def test_customer_registration_and_login(client):
+    res = client.post(
+        "/register",
+        data={
+            "full_name": "Kiran Rao",
+            "username": "kiran_rao",
+            "email": "kiran@example.com",
+            "phone": "9880011223",
+            "neighborhood": "Indiranagar",
+            "city": "Bengaluru",
+            "password": "password123",
+            "confirm_password": "password123",
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    user = User.query.filter_by(email="kiran@example.com").first()
+    assert user is not None
+    assert user.role == "customer"
+
+    client.post("/logout", follow_redirects=True)
+    login_res = login_as(client, "kiran@example.com", "password123")
+    assert b"Kiran Rao" in login_res.data
+
+
+def test_shop_owner_registration_creates_pending_shop(client):
+    res = client.post(
+        "/register/shop-owner",
+        data={
+            "full_name": "Ramesh Shetty",
+            "username": "ramesh_store",
+            "email": "ramesh@example.com",
+            "phone": "9880099887",
+            "password": "password123",
+            "confirm_password": "password123",
+            "shop_name": "Shetty Kirana",
+            "shop_type": "Kirana & Groceries",
+            "address_line": "12 Market Road",
+            "neighborhood": "BTM Layout",
+            "city": "Bengaluru",
+            "pincode": "560076",
+            "opening_hours": "7:00 AM - 9:00 PM",
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    shop = Shop.query.filter_by(name="Shetty Kirana").first()
+    assert shop is not None
+    assert shop.verification_status == "pending"
+
+
+def test_role_based_access_control(client, sample_world):
+    login_as(client, "cust1@test.local")
+    res = client.get("/admin/verification-queue")
+    assert res.status_code == 403
+
+    res2 = client.get("/dashboard/shop-owner")
+    assert res2.status_code == 403

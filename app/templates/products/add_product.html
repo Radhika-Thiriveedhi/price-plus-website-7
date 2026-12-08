@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Add Product | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="pp-card p-4 p-lg-5">
+        <span class="text-uppercase small fw-bold text-terracotta">Catalog Entry</span>
+        <h1 class="h3 font-editorial fw-bold mt-1 mb-2">Add Product &amp; Primary Variant</h1>
+        <p class="small mb-4" style="color: var(--pp-ink-muted);">Define brand and exact pack size so comparisons never mix 500 g with 1 kg.</p>
+
+        <form method="post" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              {{ form.name.label(class="form-label small fw-semibold") }}
+              {{ form.name(class="form-control", placeholder="e.g., Sona Masoori Rice") }}
+              {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.brand.label(class="form-label small fw-semibold") }}
+              {{ form.brand(class="form-control", placeholder="e.g., Royal Harvest") }}
+              {% for err in form.brand.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.category_id.label(class="form-label small fw-semibold") }}
+              {{ form.category_id(class="form-select") }}
+            </div>
+            <div class="col-md-6">
+              {{ form.sku_code.label(class="form-label small fw-semibold") }}
+              {{ form.sku_code(class="form-control", placeholder="Optional SKU") }}
+            </div>
+            <div class="col-12">
+              {{ form.description.label(class="form-label small fw-semibold") }}
+              {{ form.description(class="form-control", rows=2) }}
+            </div>
+            <div class="col-12">
+              {{ form.image.label(class="form-label small fw-semibold") }}
+              {{ form.image(class="form-control") }}
+            </div>
+          </div>
+
+          <h2 class="h6 fw-bold text-forest text-uppercase mb-3">Exact Pack Size / Variant</h2>
+          <div class="row g-3">
+            <div class="col-md-3">
+              {{ form.quantity_value.label(class="form-label small fw-semibold") }}
+              {{ form.quantity_value(class="form-control", id="quantity_value") }}
+            </div>
+            <div class="col-md-3">
+              {{ form.unit.label(class="form-label small fw-semibold") }}
+              {{ form.unit(class="form-select", id="unit") }}
+            </div>
+            <div class="col-md-3">
+              {{ form.packaging_type.label(class="form-label small fw-semibold") }}
+              {{ form.packaging_type(class="form-select", id="packaging_type") }}
+            </div>
+            <div class="col-md-3">
+              {{ form.mrp.label(class="form-label small fw-semibold") }}
+              {{ form.mrp(class="form-control", placeholder="e.g., 74.00") }}
+            </div>
+            <div class="col-12">
+              {{ form.variant_name.label(class="form-label small fw-semibold") }}
+              {{ form.variant_name(class="form-control", id="variant_name", placeholder="Auto-generated e.g., 1 kg Pouch") }}
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            {{ form.submit(class="btn btn-primary") }}
+            <a href="{{ url_for('product.product_list') }}" class="btn btn-warm">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

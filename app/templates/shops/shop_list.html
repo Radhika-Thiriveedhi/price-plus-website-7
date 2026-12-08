@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Participating Local Shops | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Local Network</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Participating Neighborhood Shops</h1>
+      <p class="small mb-0" style="color: var(--pp-ink-muted);">Verified kiranas, mini-marts, and supermarkets sharing live shelf pricing.</p>
+    </div>
+    {% if current_user.is_authenticated and (current_user.is_shop_owner or current_user.is_admin) %}
+      <a href="{{ url_for('shop.add_shop') }}" class="btn btn-primary">+ Register Shop</a>
+    {% elif not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.shop_register') }}" class="btn btn-outline-primary">Register Your Store</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="pp-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Search Shop Name, Road or PIN</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="e.g., Lakshmi, Indiranagar, 560038">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Neighborhood</label>
+        <select name="neighborhood" class="form-select form-select-sm">
+          <option value="">All Neighborhoods</option>
+          {% for n in neighborhoods %}
+            <option value="{{ n }}" {% if selected_neighborhood == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Shop Type</label>
+        <select name="shop_type" class="form-select form-select-sm">
+          <option value="">All Types</option>
+          {% for st in shop_types %}
+            <option value="{{ st }}" {% if selected_type == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for shop in shops %}
+      <div class="col-md-6 col-lg-4">
+        <div class="pp-card pp-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <span class="pp-shop-type-tag">{{ shop.shop_type }}</span>
+              <span class="pp-badge badge-status-{{ shop.verification_status }}">{{ shop.verification_status|title }}</span>
+            </div>
+            <h2 class="h5 fw-bold mb-1">
+              <a href="{{ url_for('shop.shop_details', shop_id=shop.id) }}" class="text-dark">{{ shop.name }}</a>
+            </h2>
+            <p class="small mb-2" style="color: var(--pp-ink-muted);">{{ shop.full_address }}</p>
+            <div class="small mb-3" style="color: var(--pp-ink-soft);">
+              Hours: {{ shop.opening_hours }}<br>
+              Phone: {{ shop.phone }}
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <span class="small fw-semibold">{{ shop.active_listings_count }} items priced</span>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('shop.shop_products', shop_id=shop.id) }}" class="btn btn-sm btn-outline-primary">View Prices</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="pp-card p-5 text-center">No shops matched your search.</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

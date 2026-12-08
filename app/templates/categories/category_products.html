@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="breadcrumb" class="small mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('category.category_list') }}">Categories</a></li>
+      <li class="breadcrumb-item active">{{ category.name }}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h2 font-editorial fw-bold mb-1">{{ category.name }}</h1>
+  <p class="small mb-4" style="color: var(--pp-ink-muted);">{{ category.description }}</p>
+
+  <div class="row g-3">
+    {% for card in product_cards %}
+      {% set p = card.product %}
+      <div class="col-md-6 col-lg-4">
+        <div class="pp-card p-3 h-100">
+          <h2 class="h6 fw-bold mb-1"><a href="{{ url_for('product.product_details', product_id=p.id) }}" class="text-dark">{{ p.display_title }}</a></h2>
+          <p class="small mb-3" style="color: var(--pp-ink-soft);">{{ p.brand }}</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for vs in card.variants %}
+              <a href="{{ url_for('comparison.compare_variant', variant_id=vs.variant.id) }}" class="pp-variant-chip">
+                {{ vs.variant.variant_name }}
+                {% if vs.lowest_listing %}
+                  <strong class="text-forest">{{ vs.lowest_listing.current_price | currency }}</strong>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><p class="text-muted">No products in this category yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

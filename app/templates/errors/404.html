@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}404 — Page Not Found | PricePulse{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="pp-card p-5 mx-auto" style="max-width: 540px;">
+    <span class="pp-badge badge-warn mb-3">404 Not Found</span>
+    <h1 class="h2 font-editorial fw-bold mb-2">We couldn't find that shelf or page</h1>
+    <p class="mb-4" style="color: var(--pp-ink-muted);">The product, shop, or comparison link may have moved or been archived.</p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('home.index') }}" class="btn btn-primary">Go Home</a>
+      <a href="{{ url_for('product.product_list') }}" class="btn btn-outline-primary">Browse Products</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

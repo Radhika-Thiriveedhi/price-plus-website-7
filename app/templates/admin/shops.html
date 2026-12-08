@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin: Shops | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a href="{{ url_for('dashboard.admin_dashboard') }}" class="small">&larr; Admin Dashboard</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">Manage Participating Shops</h1>
+    </div>
+    <div class="d-flex gap-1">
+      {% for st, label in [('', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('suspended', 'Suspended')] %}
+        <a href="{{ url_for('admin.shops', status=st) if st else url_for('admin.shops') }}" class="btn btn-sm {% if status_filter == st %}btn-primary{% else %}btn-warm{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Shop &amp; Address</th>
+            <th>Owner</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for shop in shops %}
+            <tr>
+              <td>
+                <a href="{{ url_for('shop.shop_details', shop_id=shop.id) }}" class="fw-bold">{{ shop.name }}</a>
+                <div class="small text-muted">{{ shop.full_address }}</div>
+              </td>
+              <td class="small">{{ shop.owner.full_name if shop.owner else '—' }}</td>
+              <td><span class="pp-badge badge-status-{{ shop.verification_status }}">{{ shop.verification_status|title }}</span></td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('admin.shop_status', shop_id=shop.id) }}" class="d-inline-flex gap-1">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" name="status" value="approved" class="btn btn-sm btn-primary">Approve</button>
+                  <button type="submit" name="status" value="rejected" class="btn btn-sm btn-outline-accent">Reject</button>
+                  <button type="submit" name="status" value="suspended" class="btn btn-sm btn-warm">Suspend</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

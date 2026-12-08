@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Submit Community Price Report | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="pp-card p-4 p-lg-5">
+        <span class="text-uppercase small fw-bold text-terracotta">Community Reporting</span>
+        <h1 class="h3 font-editorial fw-bold mt-1 mb-2">Report an Observed Shelf Price</h1>
+        <p class="small mb-4" style="color: var(--pp-ink-muted);">
+          Spotted a price drop or increase? Submit the exact variant price and an optional bill or shelf tag photo. Reports are verified separately before updating official listings.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.shop_id.label(class="form-label small fw-semibold") }}
+            {{ form.shop_id(class="form-select") }}
+          </div>
+          <div class="mb-3">
+            {{ form.variant_id.label(class="form-label small fw-semibold") }}
+            {{ form.variant_id(class="form-select") }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              {{ form.reported_price.label(class="form-label small fw-semibold") }}
+              {{ form.reported_price(class="form-control", placeholder="e.g., 62.00") }}
+              {% for err in form.reported_price.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.observed_date.label(class="form-label small fw-semibold") }}
+              {{ form.observed_date(class="form-control") }}
+            </div>
+          </div>
+          <div class="mb-3">
+            {{ form.evidence_image.label(class="form-label small fw-semibold") }}
+            {{ form.evidence_image(class="form-control", id="evidence_image") }}
+            <div id="evidencePreviewWrap" class="mt-2 d-none">
+              <img id="evidencePreviewImg" src="#" alt="Bill preview" class="img-thumbnail" style="max-height:180px;">
+            </div>
+          </div>
+          <div class="mb-4">
+            {{ form.notes.label(class="form-label small fw-semibold") }}
+            {{ form.notes(class="form-control", rows=3, placeholder="Optional note about shelf tag, receipt, or pack batch") }}
+          </div>
+          <div class="d-flex gap-2">
+            {{ form.submit(class="btn btn-accent") }}
+            <a href="{{ url_for('price_report.report_list') }}" class="btn btn-warm">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Notifications | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Inbox</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Alerts &amp; Updates</h1>
+    </div>
+    <form method="post" action="{{ url_for('notification.read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-sm btn-warm">Mark All Read</button>
+    </form>
+  </div>
+
+  <div class="pp-card p-3 d-grid gap-2">
+    {% for note in notifications %}
+      <div class="p-3 rounded-2 border {% if not note.is_read %}border-success{% endif %}" style="{% if not note.is_read %}background-color: var(--pp-forest-soft);{% endif %}">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <div class="fw-bold">{{ note.title }}</div>
+            <div class="small" style="color: var(--pp-ink-muted);">{{ note.message }}</div>
+            <div class="small text-muted mt-1">{{ note.created_at | reltime }}</div>
+          </div>
+          <form method="post" action="{{ url_for('notification.read_notification', notification_id=note.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+              {{ "Open" if note.link_url else "Mark Read" }}
+            </button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">You're all caught up—no alerts right now.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

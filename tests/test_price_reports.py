@@ -1,0 +1,38 @@
+import pytest
+
+from app.models.price_report import PriceReport
+from app.models.shop_product import ShopProduct
+from app.services.price_service import upsert_shop_price
+from app.services.verification_service import cast_vote, review_price_report, submit_price_report
+from tests.conftest import login_as
+
+
+def test_report_submission_voting_and_admin_approval(client, sample_world):
+    owner = sample_world["owner"]
+    cust1 = sample_world["cust1"]
+    cust2 = sample_world["cust2"]
+    admin = sample_world["admin"]
+    shop_a = sample_world["shop_a"]
+    var_1kg = sample_world["var_1kg"]
+
+    upsert_shop_price(shop_a.id, var_1kg.id, 65.0, owner.id)
+    rep = submit_price_report(shop_a.id, var_1kg.id, cust1.id, 61.0, notes="Receipt attached")
+    assert rep.status == "pending"
+
+    # Self-vote must fail
+    with pytest.raises(ValueError):
+        cast_vote(rep.id, cust1.id, "confirm")
+
+    # Another user confirms
+    cast_vote(rep.id, cust2.id, "confirm", comment="Confirmed in aisle")
+    assert PriceReport.query.get(rep.id).confirm_count == 1
+
+    # Admin approves and publishes to shop listing
+    login_as(client, "admin@test.local")
+    review_price_report(rep.id, admin.id, "approved", reason="Valid bill", apply_to_shop_price=True)
+
+    updated_rep = PriceReport.query.get(rep.id)
+    assert updated_rep.status == "approved"
+    sp = ShopProduct.query.filter_by(shop_id=shop_a.id, variant_id=var_1kg.id).first()
+    assert sp.current_price == 61.0
+    assert sp.price_source == "community_verified"

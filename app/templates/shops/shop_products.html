@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ shop.name }} Inventory | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <a href="{{ url_for('shop.shop_details', shop_id=shop.id) }}" class="small">&larr; Back to {{ shop.name }}</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">{{ shop.name }} — Shelf Catalog</h1>
+    </div>
+    {% if can_manage %}
+      <a href="{{ url_for('price.add_price', shop_id=shop.id) }}" class="btn btn-primary">+ Add / Update Item Price</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="pp-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <input type="text" id="shopInventorySearch" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Filter by product name, brand, or variant...">
+      </div>
+      <div class="col-md-4">
+        <select name="freshness" class="form-select form-select-sm">
+          <option value="">All Freshness Tiers</option>
+          <option value="recent" {% if freshness_filter == 'recent' %}selected{% endif %}>Recent (0–3 days)</option>
+          <option value="needs_confirmation" {% if freshness_filter == 'needs_confirmation' %}selected{% endif %}>Needs confirmation (4–7 days)</option>
+          <option value="stale" {% if freshness_filter == 'stale' %}selected{% endif %}>Stale (&gt;7 days)</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product &amp; Exact Variant</th>
+            <th>Listed Price</th>
+            <th>Unit Rate</th>
+            <th>Freshness &amp; Updated</th>
+            <th>Source</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in inventory %}
+            {% set sp = row.listing %}
+            <tr class="pp-shop-inventory-row">
+              <td>
+                <a href="{{ url_for('comparison.compare_variant', variant_id=row.variant.id) }}" class="fw-semibold">{{ row.product.display_title }}</a>
+                <div class="small text-muted">{{ row.variant.variant_name }}</div>
+              </td>
+              <td>
+                <span class="fw-bold price-num">{{ sp.current_price | currency(sp.currency) }}</span>
+                {% if not sp.in_stock %}
+                  <span class="pp-badge badge-stale ms-1">Out of stock</span>
+                {% endif %}
+              </td>
+              <td class="price-num small text-muted">{{ row.unit_price | currency(sp.currency) }}/{{ row.variant.base_unit }}</td>
+              <td>
+                <span class="pp-badge {{ row.freshness.badge_class }}">{{ row.freshness.status }}</span>
+                <div class="small text-muted">{{ row.freshness.age_label }} ({{ row.freshness.formatted_date }})</div>
+              </td>
+              <td><span class="pp-badge badge-source-owner">{{ sp.source_label }}</span></td>
+              <td class="text-end">
+                {% if can_manage %}
+                  <a href="{{ url_for('price.update_price', listing_id=sp.id) }}" class="btn btn-sm btn-outline-primary">Update</a>
+                {% else %}
+                  <a href="{{ url_for('comparison.compare_variant', variant_id=row.variant.id) }}" class="btn btn-sm btn-warm">Compare</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center py-4">No shelf listings matched.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

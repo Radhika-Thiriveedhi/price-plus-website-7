@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Cheapest Shops Today | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Best Verified Deals</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Cheapest Local Shops by Exact Variant</h1>
+      <p class="small mb-0" style="color: var(--pp-ink-muted);">Excludes stale (&gt;7 days), rejected, expired, and out-of-stock listings.</p>
+    </div>
+    <a href="{{ url_for('report.price_analysis') }}" class="btn btn-sm btn-outline-primary">Full Price Spread Analysis</a>
+  </div>
+
+  <form method="get" class="pp-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Product, brand, or pack size...">
+      </div>
+      <div class="col-md-3">
+        <select name="category_id" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if selected_category == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="text" name="area" value="{{ area }}" class="form-control form-control-sm" placeholder="Neighborhood (e.g., Jayanagar)">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Find Cheapest</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    {% for deal in deals %}
+      <div class="col-md-6 col-lg-4">
+        <div class="pp-card pp-card-hover p-3 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <h2 class="h6 fw-bold mb-0">{{ deal.product.display_title }}</h2>
+                <div class="small text-muted">{{ deal.variant.variant_name }}</div>
+              </div>
+              <span class="pp-badge {{ deal.lowest.freshness.badge_class }}">{{ deal.lowest.freshness.age_label }}</span>
+            </div>
+
+            <div class="p-3 rounded-2 mb-3" style="background-color: var(--pp-forest-soft);">
+              <div class="small fw-semibold text-forest">Lowest at {{ deal.lowest.shop.name }}</div>
+              <div class="d-flex justify-content-between align-items-baseline mt-1">
+                <span class="fs-4 fw-bold text-forest price-num">{{ deal.lowest.formatted_price }}</span>
+                <span class="small text-muted price-num">{{ deal.lowest.unit_price_formatted }}</span>
+              </div>
+              <div class="small text-muted">{{ deal.lowest.shop.neighborhood }} &bull; {{ deal.lowest.freshness.formatted_date }}</div>
+            </div>
+
+            {% if deal.max_savings > 0 %}
+              <div class="small mb-2">
+                <strong class="text-terracotta price-num">Save {{ deal.max_savings | currency }} ({{ deal.savings_percent }}%)</strong>
+                across {{ deal.shop_count }} verified shop(s)
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('comparison.compare_variant', variant_id=deal.variant.id) }}" class="btn btn-sm btn-primary flex-grow-1">Compare All</a>
+            <a href="{{ url_for('price_history.product_price_history', variant_id=deal.variant.id) }}" class="btn btn-sm btn-warm">History</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><div class="pp-card p-5 text-center">No eligible deals matched your criteria.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

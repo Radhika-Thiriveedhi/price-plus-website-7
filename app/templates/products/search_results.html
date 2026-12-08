@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Search: {{ query or area }} | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h1 class="h2 font-editorial fw-bold mb-1">Search Results{% if query %} for "{{ query }}"{% endif %}</h1>
+  <p class="small mb-4" style="color: var(--pp-ink-muted);">
+    Showing {{ product_cards|length }} matching product(s) and {{ shops|length }} participating shop(s).
+  </p>
+
+  <h2 class="h5 fw-bold mb-3">Matching Products</h2>
+  <div class="row g-3 mb-5">
+    {% for card in product_cards %}
+      {% set p = card.product %}
+      <div class="col-md-6">
+        <div class="pp-card p-3 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h3 class="h6 fw-bold mb-0"><a href="{{ url_for('product.product_details', product_id=p.id) }}">{{ p.display_title }}</a></h3>
+              <div class="small" style="color: var(--pp-ink-soft);">{{ p.category.name if p.category else 'General' }}</div>
+            </div>
+            <a href="{{ url_for('product.product_details', product_id=p.id) }}" class="btn btn-sm btn-warm">Details</a>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            {% for vs in card.variants %}
+              <a href="{{ url_for('comparison.compare_variant', variant_id=vs.variant.id) }}" class="pp-variant-chip">
+                {{ vs.variant.variant_name }}
+                {% if vs.lowest_listing %}
+                  &middot; <strong class="text-forest">{{ vs.lowest_listing.current_price | currency }}</strong>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><p class="text-muted small">No matching products found.</p></div>
+    {% endfor %}
+  </div>
+
+  <h2 class="h5 fw-bold mb-3">Matching Local Shops</h2>
+  <div class="row g-3">
+    {% for shop in shops %}
+      <div class="col-md-4">
+        <div class="pp-card p-3">
+          <span class="pp-shop-type-tag mb-2">{{ shop.shop_type }}</span>
+          <h3 class="h6 fw-bold mb-1"><a href="{{ url_for('shop.shop_details', shop_id=shop.id) }}">{{ shop.name }}</a></h3>
+          <div class="small text-muted">{{ shop.neighborhood }}, {{ shop.city }} &bull; {{ shop.opening_hours }}</div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12"><p class="text-muted small">No matching shops found.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

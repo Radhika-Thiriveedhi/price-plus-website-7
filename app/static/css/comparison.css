@@ -1,0 +1,43 @@
+/* Price comparison ledger & community separation panels */
+
+.pp-lowest-banner {
+  background: linear-gradient(135deg, #1F5E3B 0%, #276E47 100%);
+  color: #FFFFFF;
+  border-radius: var(--pp-radius);
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--pp-shadow-md);
+}
+
+.pp-lowest-banner .text-muted-light {
+  color: #DCECE1;
+}
+
+.pp-row-lowest {
+  background-color: #F2F9F4 !important;
+}
+
+.pp-spread-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--pp-surface-warm);
+  overflow: hidden;
+  min-width: 90px;
+}
+
+.pp-spread-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--pp-terracotta);
+}
+
+.pp-community-panel {
+  background-color: #FCF9F4;
+  border: 1px dashed var(--pp-border-strong);
+  border-radius: var(--pp-radius);
+}
+
+.pp-stale-callout {
+  background-color: #FAF4EE;
+  border: 1px solid #E5CFC3;
+  border-radius: var(--pp-radius);
+}

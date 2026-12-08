@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Shop Performance Scorecards | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <a href="{{ url_for('report.reports_dashboard') }}" class="small">&larr; Market Insights</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">Shop Freshness &amp; Price Competitiveness</h1>
+    </div>
+    <a href="{{ url_for('report.export_shop_performance') }}" class="btn btn-sm btn-warm">Export CSV</a>
+  </div>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Shop &amp; Area</th>
+            <th>Active Listings</th>
+            <th>Recent (0–3d)</th>
+            <th>Stale (&gt;7d)</th>
+            <th>Lowest-Price Wins</th>
+            <th>Freshness Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <a href="{{ url_for('shop.shop_details', shop_id=row.shop.id) }}" class="fw-bold">{{ row.shop.name }}</a>
+                <div class="small text-muted">{{ row.shop.neighborhood }}, {{ row.shop.city }}</div>
+              </td>
+              <td class="tabular-nums">{{ row.listing_count }}</td>
+              <td class="tabular-nums text-forest fw-semibold">{{ row.recent_count }}</td>
+              <td class="tabular-nums text-terracotta">{{ row.stale_count }}</td>
+              <td><span class="pp-badge badge-fresh">{{ row.cheapest_wins }}</span></td>
+              <td class="fw-bold price-num">{{ row.freshness_score }}%</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

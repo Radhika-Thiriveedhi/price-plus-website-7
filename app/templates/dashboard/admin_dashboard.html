@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-terracotta">Administration &amp; Moderation</span>
+      <h1 class="h2 font-editorial fw-bold mb-0">Platform Moderation Desk</h1>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('admin.verification_queue') }}" class="btn btn-accent">Verification Queue ({{ metrics.pending_reports }})</a>
+      <a href="{{ url_for('admin.shops') }}" class="btn btn-primary">Manage Shops ({{ metrics.pending_shops }})</a>
+      <a href="{{ url_for('admin.categories') }}" class="btn btn-warm">Categories</a>
+      <a href="{{ url_for('admin.users') }}" class="btn btn-warm">Users</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Registered Users</div>
+        <div class="pp-stat-value tabular-nums">{{ metrics.total_users }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Approved Shops</div>
+        <div class="pp-stat-value tabular-nums">{{ metrics.total_shops }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card accent">
+        <div class="pp-stat-label">Reports to Review</div>
+        <div class="pp-stat-value tabular-nums">{{ metrics.pending_reports }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card ochre">
+        <div class="pp-stat-label">Pending Shops</div>
+        <div class="pp-stat-value tabular-nums">{{ metrics.pending_shops }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="pp-card p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Shop Approval Requests</h2>
+          <a href="{{ url_for('admin.shops') }}" class="small fw-semibold">All shops &rarr;</a>
+        </div>
+        {% for shop in pending_shops %}
+          <div class="p-3 mb-2 rounded-2 border">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold">{{ shop.name }}</div>
+                <div class="small" style="color: var(--pp-ink-muted);">{{ shop.shop_type }} &bull; {{ shop.neighborhood }}, {{ shop.city }}</div>
+              </div>
+              <div class="d-flex gap-1">
+                <form method="post" action="{{ url_for('admin.shop_status', shop_id=shop.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="approved">
+                  <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.shop_status', shop_id=shop.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="rejected">
+                  <button type="submit" class="btn btn-sm btn-outline-accent">Reject</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <p class="small mb-0" style="color: var(--pp-ink-muted);">All shop registrations have been processed.</p>
+        {% endfor %}
+      </div>
+
+      <div class="pp-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Recent Activity Logs</h2>
+          <a href="{{ url_for('admin.activity_logs') }}" class="small fw-semibold">Full log &rarr;</a>
+        </div>
+        <div class="d-grid gap-2 small">
+          {% for log in recent_logs %}
+            <div class="pb-2 border-bottom">
+              <span class="fw-semibold text-forest">{{ log.action }}</span> &mdash; {{ log.details }}
+              <div style="color: var(--pp-ink-soft);">{{ log.created_at | reltime }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="pp-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Community Price Verification Queue</h2>
+          <a href="{{ url_for('admin.verification_queue') }}" class="small fw-semibold">Open Queue &rarr;</a>
+        </div>
+        {% for rep in queue_reports %}
+          <div class="p-3 mb-2 rounded-2 border">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-bold">{{ rep.variant.full_label }}</a>
+                <div class="small" style="color: var(--pp-ink-muted);">{{ rep.shop.name }} &bull; by {{ rep.reporter.full_name }}</div>
+                <div class="small mt-1">
+                  <span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span>
+                  <span class="ms-2 small text-muted">{{ rep.confirm_count }} confirm / {{ rep.flag_count }} flag</span>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="fs-5 fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</div>
+                {% if rep.listed_price_at_report %}
+                  <div class="small text-muted">Listed: {{ rep.listed_price_at_report | currency(rep.currency) }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <form method="post" action="{{ url_for('admin.decide_report', report_id=rep.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="decision" value="approved">
+                <input type="hidden" name="apply_to_shop_price" value="1">
+                <button type="submit" class="btn btn-sm btn-primary">Approve &amp; Publish</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.decide_report', report_id=rep.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="decision" value="rejected">
+                <button type="submit" class="btn btn-sm btn-outline-accent">Reject</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <p class="small mb-0" style="color: var(--pp-ink-muted);">Verification queue is empty.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

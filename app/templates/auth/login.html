@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Sign In | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4 justify-content-center align-items-start">
+    <div class="col-md-6 col-lg-5">
+      <div class="pp-card p-4 p-lg-5">
+        <span class="text-uppercase small fw-bold text-terracotta">Welcome Back</span>
+        <h1 class="h3 font-editorial fw-bold mt-1 mb-2">Sign in to PricePulse</h1>
+        <p class="small mb-4" style="color: var(--pp-ink-muted);">
+          Track local staples, submit shelf prices, or manage your neighborhood store prices.
+        </p>
+
+        <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.identifier.label(class="form-label fw-semibold small") }}
+            {{ form.identifier(class="form-control", id="identifier", placeholder="Email or username") }}
+            {% for err in form.identifier.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              {{ form.password.label(class="form-label fw-semibold small mb-1") }}
+              <a href="{{ url_for('auth.forgot_password') }}" class="small">Forgot password?</a>
+            </div>
+            {{ form.password(class="form-control", id="password", placeholder="Enter password") }}
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="form-check mb-4">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+          <div class="d-grid">
+            {{ form.submit(class="btn btn-primary btn-lg") }}
+          </div>
+        </form>
+
+        <hr class="my-4">
+        <div class="small text-center" style="color: var(--pp-ink-muted);">
+          New shopper? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create customer account</a><br>
+          Store owner? <a href="{{ url_for('auth.shop_register') }}" class="fw-semibold text-terracotta">Register your local shop</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5 col-lg-4">
+      <div class="pp-card-warm p-4">
+        <h2 class="h6 fw-bold text-uppercase mb-2" style="letter-spacing:0.04em;">Quick Demo Sign-In</h2>
+        <p class="small mb-3" style="color: var(--pp-ink-muted);">
+          Evaluating PricePulse? Click any role below to prefill demo credentials, then hit Sign In.
+        </p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-warm text-start" data-demo-ident="ananya@pricepulse.local" data-demo-pass="customer123">
+            <div class="fw-bold small">Customer — Ananya Rao</div>
+            <div class="small text-muted">ananya@pricepulse.local / customer123</div>
+          </button>
+          <button type="button" class="btn btn-warm text-start" data-demo-ident="lakshmi@pricepulse.local" data-demo-pass="owner123">
+            <div class="fw-bold small">Shop Owner — Lakshmi Mart</div>
+            <div class="small text-muted">lakshmi@pricepulse.local / owner123</div>
+          </button>
+          <button type="button" class="btn btn-warm text-start" data-demo-ident="admin@pricepulse.local" data-demo-pass="admin123">
+            <div class="fw-bold small">Administrator — Meera K.</div>
+            <div class="small text-muted">admin@pricepulse.local / admin123</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

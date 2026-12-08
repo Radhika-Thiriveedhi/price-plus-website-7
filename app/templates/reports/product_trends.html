@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Product Price Trends | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('report.reports_dashboard') }}" class="small">&larr; Market Insights</a>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-3">Product Price Movement Trends</h1>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product &amp; Variant</th>
+            <th>Latest Recorded</th>
+            <th>Latest Change</th>
+            <th>Min – Max Range</th>
+            <th>Updates</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in trends %}
+            <tr>
+              <td class="fw-semibold">{{ t.variant.full_label }}</td>
+              <td class="fw-bold price-num">{{ t.latest_price | currency }}</td>
+              <td>
+                {% if t.latest_direction == 'down' %}
+                  <span class="pp-badge badge-fresh price-num">{{ '%+.2f'|format(t.latest_change) }} ({{ '%+.1f'|format(t.latest_change_pct) }}%)</span>
+                {% elif t.latest_direction == 'up' %}
+                  <span class="pp-badge badge-stale price-num">{{ '%+.2f'|format(t.latest_change) }} ({{ '%+.1f'|format(t.latest_change_pct) }}%)</span>
+                {% else %}
+                  <span class="small text-muted">Initial</span>
+                {% endif %}
+              </td>
+              <td class="small price-num">{{ t.min_ever | currency }} – {{ t.max_ever | currency }}</td>
+              <td class="tabular-nums">{{ t.updates_count }}</td>
+              <td class="text-end"><a href="{{ url_for('price_history.product_price_history', variant_id=t.variant.id) }}" class="btn btn-sm btn-outline-primary">Chart</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

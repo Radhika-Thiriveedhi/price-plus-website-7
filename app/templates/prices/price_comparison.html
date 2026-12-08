@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}{% if comparison %}{{ comparison.variant.full_label }} Price Comparison{% else %}Compare Prices{% endif %} | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  {% if comparison %}
+    {% set v = comparison.variant %}
+    {% set p = comparison.product %}
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4 gap-3">
+      <div>
+        <nav aria-label="breadcrumb" class="small mb-1">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('product.product_list') }}">Products</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('product.product_details', product_id=p.id) }}">{{ p.display_title }}</a></li>
+            <li class="breadcrumb-item active">{{ v.variant_name }}</li>
+          </ol>
+        </nav>
+        <h1 class="h2 font-editorial fw-bold mb-1">{{ v.full_label }}</h1>
+        <p class="small mb-0" style="color: var(--pp-ink-muted);">
+          Comparing strictly identical <strong>{{ v.unit_spec }}</strong> by <strong>{{ p.brand }}</strong> across verified local stores.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <select id="compareVariantSelect" class="form-select form-select-sm" style="max-width: 260px;">
+          {% for av in all_variants %}
+            <option value="{{ av.id }}" {% if av.id == v.id %}selected{% endif %}>{{ av.full_label }}</option>
+          {% endfor %}
+        </select>
+        {% if current_user.is_authenticated %}
+          <form method="post" action="{{ url_for('watchlist.quick_toggle', variant_id=v.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm {% if is_watched %}btn-primary{% else %}btn-outline-primary{% endif %}">
+              {{ "Watching" if is_watched else "+ Watch" }}
+            </button>
+          </form>
+        {% endif %}
+        <a href="{{ url_for('price_history.product_price_history', variant_id=v.id) }}" class="btn btn-sm btn-warm">Price History</a>
+        <a href="{{ url_for('comparison.export_comparison', variant_id=v.id) }}" class="btn btn-sm btn-warm">Export CSV</a>
+      </div>
+    </div>
+
+    {% if comparison.lowest_row %}
+      {% set low = comparison.lowest_row %}
+      <div class="pp-lowest-banner mb-4">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-6">
+            <div class="text-uppercase small fw-bold text-muted-light mb-1">Lowest Eligible Verified Price</div>
+            <div class="d-flex align-items-baseline gap-3 flex-wrap">
+              <span class="display-5 fw-bold price-num">{{ low.formatted_price }}</span>
+              <span class="small text-muted-light price-num">({{ low.unit_price_formatted }})</span>
+            </div>
+            <div class="mt-1">
+              at <strong>{{ low.shop.name }}</strong> &bull; {{ low.shop.neighborhood }}, {{ low.shop.city }}
+            </div>
+          </div>
+          <div class="col-lg-6 text-lg-end">
+            <div class="mb-2">
+              <span class="pp-badge badge-fresh">Updated: {{ low.freshness.age_label }} ({{ low.freshness.formatted_date }})</span>
+              <span class="pp-badge badge-source-owner ms-1">{{ low.source_label }}</span>
+            </div>
+            {% if comparison.max_savings > 0 %}
+              <div class="small text-muted-light">
+                Save <strong>{{ comparison.max_savings | currency }}</strong> ({{ comparison.savings_percent }}%) vs highest eligible shop ({{ comparison.highest_row.formatted_price }})
+                &bull; Avg: {{ comparison.average_price | currency }}
+              </div>
+            {% endif %}
+            <div class="mt-2 d-flex justify-content-lg-end gap-2 flex-wrap">
+              <a href="{{ url_for('price_report.submit_report', variant_id=v.id) }}" class="btn btn-sm btn-accent">Report Different Shelf Price</a>
+              <button type="button" id="copyComparisonBtn" class="btn btn-sm btn-light" data-summary="{{ v.full_label }} lowest today: {{ low.formatted_price }} at {{ low.shop.name }} ({{ low.freshness.formatted_date }})">Copy Summary</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="pp-card-warm p-4 mb-4">
+        <h2 class="h5 fw-bold mb-1">No fresh eligible verified price found</h2>
+        <p class="small mb-2" style="color: var(--pp-ink-muted);">All current quotes may be stale (&gt;7 days), out of stock, or filtered out by neighborhood.</p>
+        <a href="{{ url_for('price_report.submit_report', variant_id=v.id) }}" class="btn btn-sm btn-accent">Submit Today's Shelf Price</a>
+      </div>
+    {% endif %}
+
+    <form method="get" class="pp-card p-3 mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold mb-1">Filter by Neighborhood / City / PIN</label>
+          <input type="text" name="area" value="{{ area }}" class="form-control form-control-sm" placeholder="e.g., Indiranagar, Jayanagar">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Sort Results</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Lowest to Highest</option>
+            <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: Highest to Lowest</option>
+            <option value="freshness" {% if sort_by == 'freshness' %}selected{% endif %}>Most Recently Updated</option>
+            <option value="shop_name" {% if sort_by == 'shop_name' %}selected{% endif %}>Shop Name (A–Z)</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply</button>
+          <a href="{{ url_for('comparison.compare_variant', variant_id=v.id) }}" class="btn btn-sm btn-warm">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <div class="pp-card overflow-hidden mb-4">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+        <h2 class="h5 fw-bold mb-0">Verified Shop Prices ({{ comparison.eligible_rows|length }})</h2>
+        <span class="small text-muted">Sorted {{ 'lowest to highest' if sort_by == 'price_asc' else sort_by.replace('_', ' ') }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table pp-table mb-0">
+          <thead>
+            <tr>
+              <th>Shop &amp; Area</th>
+              <th>Listed Price</th>
+              <th>Diff vs Lowest</th>
+              <th>Last Updated &amp; Freshness</th>
+              <th>Verification &amp; Source</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in comparison.eligible_rows %}
+              <tr class="{% if row.is_lowest %}pp-row-lowest{% endif %}">
+                <td>
+                  <a href="{{ url_for('shop.shop_details', shop_id=row.shop.id) }}" class="fw-bold">{{ row.shop.name }}</a>
+                  {% if row.is_lowest %}
+                    <span class="pp-badge badge-status-verified ms-1">Lowest</span>
+                  {% endif %}
+                  <div class="small text-muted">{{ row.shop.neighborhood }}, {{ row.shop.city }}</div>
+                </td>
+                <td>
+                  <div class="fs-5 fw-bold price-num {% if row.is_lowest %}text-forest{% endif %}">{{ row.formatted_price }}</div>
+                  <div class="small text-muted price-num">{{ row.unit_price_formatted }}</div>
+                </td>
+                <td>
+                  {% if row.is_lowest %}
+                    <span class="fw-semibold text-forest small">Best price</span>
+                  {% else %}
+                    <span class="text-terracotta fw-semibold price-num">+{{ row.diff_from_lowest | currency(row.currency) }}</span>
+                    <div class="small text-muted">+{{ row.diff_percent }}%</div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="pp-badge {{ row.freshness.badge_class }}">{{ row.freshness.status }}</span>
+                  <div class="small text-muted mt-1">{{ row.freshness.age_label }} &bull; {{ row.freshness.formatted_date }}</div>
+                </td>
+                <td>
+                  <span class="pp-badge badge-status-verified">{{ row.verification_status|title }}</span>
+                  <div class="mt-1"><span class="pp-badge badge-source-owner">{{ row.source_label }}</span></div>
+                </td>
+                <td class="text-end">
+                  <a href="{{ url_for('price_report.submit_report', shop_id=row.shop.id, variant_id=v.id) }}" class="btn btn-sm btn-outline-accent">Report Change</a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center py-4">No eligible verified listings matched.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="pp-community-panel p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-0">Community-Reported Prices (Separate from Verified)</h2>
+              <p class="small mb-0" style="color: var(--pp-ink-muted);">Pending shopper reports never overwrite verified shop rates until confirmed &amp; reviewed.</p>
+            </div>
+            <a href="{{ url_for('price_report.submit_report', variant_id=v.id) }}" class="btn btn-sm btn-accent">+ Submit</a>
+          </div>
+          {% for item in comparison.community_reports %}
+            {% set rep = item.report %}
+            <div class="pp-card p-3 mb-2">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-bold">{{ item.shop.name }}</a>
+                  <span class="pp-badge badge-status-{{ rep.status }} ms-1">{{ rep.status|title }}</span>
+                  <div class="small text-muted mt-1">
+                    Reported {{ item.freshness.age_label }} ({{ item.freshness.formatted_date }}) by {{ rep.reporter.full_name }}
+                    &bull; Community Member
+                  </div>
+                  {% if rep.notes %}
+                    <div class="small mt-1" style="color: var(--pp-ink-muted);">{{ rep.notes }}</div>
+                  {% endif %}
+                </div>
+                <div class="text-end">
+                  <div class="fs-5 fw-bold price-num">{{ item.formatted_price }}</div>
+                  <div class="small text-muted">{{ rep.confirm_count }} confirm / {{ rep.flag_count }} flag</div>
+                  <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="small fw-semibold">Confirm / Review &rarr;</a>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No pending community observations for this exact variant right now.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5 d-grid gap-3">
+        {% if comparison.excluded_rows %}
+          <div class="pp-stale-callout p-4">
+            <h2 class="h6 fw-bold text-terracotta mb-2">Excluded Stale / Unavailable Listings</h2>
+            <p class="small mb-3" style="color: var(--pp-ink-muted);">Excluded from lowest-price calculations so you aren't misled by outdated tags.</p>
+            {% for ex in comparison.excluded_rows %}
+              <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %} small">
+                <div>
+                  <strong>{{ ex.shop.name }}</strong>
+                  <div class="text-muted">{{ ex.exclusion_reason }} &bull; {{ ex.freshness.formatted_date }}</div>
+                </div>
+                <span class="fw-semibold price-num text-muted">{{ ex.formatted_price }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if comparison.other_variants %}
+          <div class="pp-card p-4">
+            <h2 class="h6 fw-bold mb-2">Other Pack Sizes of {{ p.display_title }}</h2>
+            <p class="small text-muted mb-3">Compare unit value across pack sizes separately:</p>
+            {% for ov in comparison.other_variants %}
+              <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %} small">
+                <a href="{{ url_for('comparison.compare_variant', variant_id=ov.variant.id) }}" class="fw-semibold">{{ ov.variant.variant_name }}</a>
+                {% if ov.lowest %}
+                  <span class="price-num">From <strong>{{ ov.lowest.current_price | currency }}</strong> ({{ ov.unit_info.formatted }})</span>
+                {% else %}
+                  <span class="text-muted">No active quotes</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="pp-card p-5 text-center">No product variants available to compare yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

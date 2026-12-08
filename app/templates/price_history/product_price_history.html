@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ history.variant.full_label }} Price History | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <a href="{{ url_for('comparison.compare_variant', variant_id=history.variant.id) }}" class="small">&larr; Back to Live Comparison</a>
+      <h1 class="h2 font-editorial fw-bold mt-1 mb-0">{{ history.variant.full_label }} — Price History</h1>
+      <p class="small mb-0" style="color: var(--pp-ink-muted);">Verified historical price updates recorded across participating local shops.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('price_history.price_trend', variant_id=history.variant.id) }}" class="btn btn-sm btn-outline-primary">Trend Summary</a>
+      <a href="{{ url_for('price_history.export_history', variant_id=history.variant.id) }}" class="btn btn-sm btn-warm">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Lowest Recorded</div>
+        <div class="pp-stat-value tabular-nums text-forest">{{ history.stats.min_price | currency }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card accent">
+        <div class="pp-stat-label">Highest Recorded</div>
+        <div class="pp-stat-value tabular-nums text-terracotta">{{ history.stats.max_price | currency }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card ochre">
+        <div class="pp-stat-label">Historical Average</div>
+        <div class="pp-stat-value tabular-nums">{{ history.stats.avg_price | currency }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="pp-stat-card">
+        <div class="pp-stat-label">Recorded Points</div>
+        <div class="pp-stat-value tabular-nums">{{ history.stats.count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <form method="get" class="pp-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold mb-1">Filter Shop</label>
+        <select name="shop_id" class="form-select form-select-sm">
+          <option value="">All Participating Shops</option>
+          {% for s in shops %}
+            <option value="{{ s.id }}" {% if selected_shop == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Time Window</label>
+        <select name="days" class="form-select form-select-sm">
+          <option value="14" {% if days == 14 %}selected{% endif %}>Last 14 Days</option>
+          <option value="30" {% if days == 30 %}selected{% endif %}>Last 30 Days</option>
+          <option value="90" {% if days == 90 %}selected{% endif %}>Last 90 Days</option>
+          <option value="365" {% if days == 365 %}selected{% endif %}>Last 1 Year</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Update Chart</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="pp-chart-wrap mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 fw-bold mb-0">Price Trend Over Time</h2>
+      <div class="d-flex flex-wrap gap-2 small">
+        {% for s in history.series %}
+          <span class="pp-badge badge-source-owner">{{ s.shop_name }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <canvas id="priceHistoryCanvas" class="pp-chart-canvas"></canvas>
+    <div id="priceHistoryTooltip" class="pp-chart-tooltip"></div>
+  </div>
+
+  <script id="priceHistoryChartData" type="application/json">
+    {{ {"series": history.series, "currencySymbol": "₹"} | tojson }}
+  </script>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Shop</th>
+            <th>Price</th>
+            <th>Change</th>
+            <th>Source</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in history.records %}
+            <tr>
+              <td class="small">{{ rec.recorded_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+              <td class="fw-semibold">{{ rec.shop.name if rec.shop else '—' }}</td>
+              <td class="fw-bold price-num">{{ rec.price | currency(rec.currency) }}</td>
+              <td>
+                {% if rec.direction == 'down' %}
+                  <span class="pp-badge badge-fresh price-num">{{ '%+.2f'|format(rec.price_change) }} ({{ '%+.1f'|format(rec.change_percent) }}%)</span>
+                {% elif rec.direction == 'up' %}
+                  <span class="pp-badge badge-stale price-num">{{ '%+.2f'|format(rec.price_change) }} ({{ '%+.1f'|format(rec.change_percent) }}%)</span>
+                {% else %}
+                  <span class="small text-muted">Initial entry</span>
+                {% endif %}
+              </td>
+              <td><span class="pp-badge badge-source-owner">{{ rec.source.replace('_', ' ')|title }}</span></td>
+              <td class="small text-muted">{{ rec.note or '—' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center py-4">No historical price entries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

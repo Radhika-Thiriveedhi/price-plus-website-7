@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ shop.name }} | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="pp-shop-header mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="pp-shop-type-tag">{{ shop.shop_type }}</span>
+          <span class="pp-badge badge-status-{{ shop.verification_status }}">{{ shop.verification_status|title }}</span>
+        </div>
+        <h1 class="h2 font-editorial fw-bold mb-1">{{ shop.name }}</h1>
+        <p class="mb-2" style="color: var(--pp-ink-muted);">{{ shop.full_address }}</p>
+        <div class="small" style="color: var(--pp-ink-soft);">
+          Hours: <strong>{{ shop.opening_hours }}</strong> &bull; Phone: <strong>{{ shop.phone }}</strong>
+          {% if shop.email %}&bull; Email: {{ shop.email }}{% endif %}
+        </div>
+        {% if shop.description %}
+          <p class="small mt-2 mb-0" style="color: var(--pp-ink-muted);">{{ shop.description }}</p>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('shop.shop_products', shop_id=shop.id) }}" class="btn btn-primary">All Listed Prices ({{ inventory|length }})</a>
+        <a href="{{ url_for('price_report.submit_report', shop_id=shop.id) }}" class="btn btn-outline-accent">Report Price Here</a>
+        {% if can_manage %}
+          <a href="{{ url_for('shop.edit_shop', shop_id=shop.id) }}" class="btn btn-warm">Edit Shop</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="pp-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Current Listed Prices</h2>
+          <a href="{{ url_for('shop.shop_products', shop_id=shop.id) }}" class="small fw-semibold">Manage / Full Table &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table pp-table mb-0">
+            <thead>
+              <tr>
+                <th>Product &amp; Variant</th>
+                <th>Price</th>
+                <th>Freshness</th>
+                <th>Source</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in inventory[:12] %}
+                {% set sp = row.listing %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('comparison.compare_variant', variant_id=row.variant.id) }}" class="fw-semibold">{{ row.product.display_title }}</a>
+                    <div class="small text-muted">{{ row.variant.variant_name }}</div>
+                  </td>
+                  <td>
+                    <span class="fw-bold price-num">{{ sp.current_price | currency(sp.currency) }}</span>
+                    {% if not sp.in_stock %}
+                      <div><span class="pp-badge badge-stale">Out of stock</span></div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="pp-badge {{ row.freshness.badge_class }}">{{ row.freshness.status }}</span>
+                    <div class="small text-muted">{{ row.freshness.age_label }}</div>
+                  </td>
+                  <td><span class="pp-badge badge-source-owner">{{ sp.source_label }}</span></td>
+                  <td class="text-end">
+                    <a href="{{ url_for('comparison.compare_variant', variant_id=row.variant.id) }}" class="btn btn-sm btn-outline-primary">Compare</a>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center py-4">No listed products yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="pp-card p-3">
+        <h2 class="h5 fw-bold mb-3">Recent Community Observations</h2>
+        {% for item in recent_reports %}
+          {% set rep = item.report %}
+          <div class="p-2 mb-2 rounded-2 border">
+            <div class="d-flex justify-content-between">
+              <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-semibold small">{{ rep.variant.full_label }}</a>
+              <span class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</span>
+            </div>
+            <div class="small text-muted mt-1">
+              {{ item.freshness.age_label }} &bull; <span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span>
+            </div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No community reports logged for this shop.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

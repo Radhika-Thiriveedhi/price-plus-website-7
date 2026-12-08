@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Price Spread Analysis | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('report.reports_dashboard') }}" class="small">&larr; Market Insights</a>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-3">Price Spread &amp; Savings Analysis</h1>
+
+  <div class="pp-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table pp-table mb-0">
+        <thead>
+          <tr>
+            <th>Product &amp; Variant</th>
+            <th>Category</th>
+            <th>Shops</th>
+            <th>Lowest</th>
+            <th>Average</th>
+            <th>Highest</th>
+            <th>Savings Spread</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>
+                <a href="{{ url_for('comparison.compare_variant', variant_id=r.variant.id) }}" class="fw-semibold">{{ r.variant.full_label }}</a>
+                <div class="small text-muted">Best at {{ r.lowest_shop }}</div>
+              </td>
+              <td class="small">{{ r.category }}</td>
+              <td class="tabular-nums">{{ r.shop_count }}</td>
+              <td class="fw-bold text-forest price-num">{{ r.lowest | currency(r.currency) }}</td>
+              <td class="price-num">{{ r.average | currency(r.currency) }}</td>
+              <td class="price-num">{{ r.highest | currency(r.currency) }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="pp-spread-bar-track">
+                    <div class="pp-spread-bar-fill" style="width: {{ [r.spread_pct * 3, 100]|min }}%;"></div>
+                  </div>
+                  <span class="small fw-semibold text-terracotta price-num">{{ r.spread | currency }} ({{ r.spread_pct }}%)</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

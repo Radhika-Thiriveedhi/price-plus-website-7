@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ history.variant.full_label }} Trend Summary | PricePulse{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('price_history.product_price_history', variant_id=history.variant.id) }}" class="small">&larr; Full Price History Table</a>
+  <h1 class="h2 font-editorial fw-bold mt-1 mb-3">{{ history.variant.full_label }} — Price Movement Trend</h1>
+
+  <div class="pp-chart-wrap mb-4">
+    <canvas id="priceHistoryCanvas" class="pp-chart-canvas"></canvas>
+    <div id="priceHistoryTooltip" class="pp-chart-tooltip"></div>
+  </div>
+
+  <script id="priceHistoryChartData" type="application/json">
+    {{ {"series": history.series, "currencySymbol": "₹"} | tojson }}
+  </script>
+
+  <div class="row g-3">
+    {% for s in history.series %}
+      <div class="col-md-4">
+        <div class="pp-card p-3">
+          <h2 class="h6 fw-bold mb-2">{{ s.shop_name }}</h2>
+          <div class="small text-muted">{{ s.points|length }} recorded update(s)</div>
+          {% if s.points %}
+            <div class="mt-2 small">
+              First: <strong class="price-num">{{ s.points[0].price | currency }}</strong> ({{ s.points[0].label }})<br>
+              Latest: <strong class="price-num text-forest">{{ s.points[-1].price | currency }}</strong> ({{ s.points[-1].label }})
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
