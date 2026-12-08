@@ -30,12 +30,7 @@ def _apply_verified_price_form(form, shop_id: int, variant_id: int):
     )
 
 
-@price_bp.route("/")
-def price_list():
-    query = (request.args.get("q") or "").strip().lower()
-    freshness_filter = request.args.get("freshness", "")
-    shop_id = request.args.get("shop_id", type=int)
-
+def _filtered_approved_listings(shop_id: int = None, freshness_filter: str = "", query: str = ""):
     q = (
         ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
         .join(ProductVariant, ProductVariant.id == ShopProduct.variant_id)
@@ -49,16 +44,26 @@ def price_list():
     )
     if shop_id:
         q = q.filter(ShopProduct.shop_id == shop_id)
-
     rows = []
     for sp in q.all():
-        haystack = f"{sp.variant.product.display_title} {sp.variant.variant_name} {sp.shop.name} {sp.shop.neighborhood}".lower()
-        if query and query not in haystack:
-            continue
+        if query:
+            haystack = f"{sp.variant.product.display_title} {sp.variant.variant_name} {sp.shop.name} {sp.shop.neighborhood}".lower()
+            if query not in haystack:
+                continue
         fresh = get_price_freshness(sp.last_updated_at)
         if freshness_filter and fresh["tier"] != freshness_filter:
             continue
         rows.append({"listing": sp, "freshness": fresh})
+    return rows
+
+
+@price_bp.route("/")
+def price_list():
+    query = (request.args.get("q") or "").strip().lower()
+    freshness_filter = request.args.get("freshness", "")
+    shop_id = request.args.get("shop_id", type=int)
+
+    rows = _filtered_approved_listings(shop_id=shop_id, freshness_filter=freshness_filter, query=query)
 
     shops = get_approved_shops()
     return render_template(
@@ -129,31 +134,17 @@ def update_price(listing_id: int):
 def api_price_list():
     shop_id = request.args.get("shop_id", type=int)
     fresh_filter = request.args.get("freshness", "")
-    q = (
-        ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
-        .filter(
-            ShopProduct.is_active.is_(True),
-            Shop.is_active.is_(True),
-            Shop.verification_status == "approved",
-        )
-        .order_by(ShopProduct.last_updated_at.desc())
-    )
-    if shop_id:
-        q = q.filter(ShopProduct.shop_id == shop_id)
-    rows = []
-    for sp in q.all():
-        fresh = get_price_freshness(sp.last_updated_at)
-        if fresh_filter and fresh["tier"] != fresh_filter:
-            continue
-        rows.append(
-            {
-                "id": sp.id,
-                "shop": sp.shop.name,
-                "variant": sp.variant.full_label,
-                "price": sp.current_price,
-                "currency": sp.currency,
-                "in_stock": sp.in_stock,
-                "freshness_tier": fresh["tier"],
-            }
-        )
+    filtered = _filtered_approved_listings(shop_id=shop_id, freshness_filter=fresh_filter)
+    rows = [
+        {
+            "id": item["listing"].id,
+            "shop": item["listing"].shop.name,
+            "variant": item["listing"].variant.full_label,
+            "price": item["listing"].current_price,
+            "currency": item["listing"].currency,
+            "in_stock": item["listing"].in_stock,
+            "freshness_tier": item["freshness"]["tier"],
+        }
+        for item in filtered
+    ]
     return jsonify({"count": len(rows), "listings": rows})
