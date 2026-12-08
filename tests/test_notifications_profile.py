@@ -21,3 +21,29 @@ def test_notifications_mark_read_and_read_all(client, sample_world):
     res_all = client.post("/notifications/read-all", follow_redirects=True)
     assert res_all.status_code == 200
     assert db.session.get(Notification, n2.id).is_read is True
+
+
+def test_profile_view_and_preference_updates(client, sample_world):
+    login_as(client, "cust2@test.local")
+    assert client.get("/profile/").status_code == 200
+
+    res = client.post(
+        "/profile/edit",
+        data={
+            "full_name": "Customer Two Updated",
+            "email": "cust2@example.com",
+            "phone": "9000011223",
+            "neighborhood": "Jayanagar 4th Block",
+            "city": "Bengaluru",
+            "pincode": "560011",
+            "preferred_radius_km": 6.5,
+            "preferred_currency": "INR",
+            "bio": "Organic pantry shopper",
+            "notify_price_drops": "y",
+            "notify_report_updates": "y",
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    assert b"Customer Two Updated" in res.data
+    assert b"Jayanagar 4th Block" in res.data
