@@ -207,3 +207,10 @@ def api_product_list():
             ],
         }
     )
+
+
+
+@product_bp.route("/api/brands")
+def api_product_brands():
+    brands = sorted({p.brand for p in Product.query.filter_by(is_active=True).all() if p.brand})
+    return jsonify({"count": len(brands), "brands": brands})
