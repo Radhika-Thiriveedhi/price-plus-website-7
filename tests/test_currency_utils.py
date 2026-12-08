@@ -21,3 +21,13 @@ def test_savings_metrics_and_unit_comparison():
     assert sav == {"savings": 18.0, "savings_pct": 18.0, "is_discount": True}
     cmp_res = compare_unit_value(64.0, 80.0)
     assert cmp_res == {"cheaper": "a", "pct_diff": 20.0}
+
+
+def test_multi_currency_symbols_and_zero_division_safety():
+    from app.utils.currency import get_currency_symbol
+
+    assert get_currency_symbol("USD") == "$"
+    assert get_currency_symbol("EUR") == "€"
+    assert get_currency_symbol("GBP") == "£"
+    info = calculate_unit_price(50.0, 0.0, "kg", "INR")
+    assert info["unit_price"] == 50.0
