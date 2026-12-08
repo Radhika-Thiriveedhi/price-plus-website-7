@@ -10,6 +10,7 @@ from app.services.comparison_service import (
     get_variant_comparison,
 )
 from app.services.product_service import get_all_active_categories
+from app.utils.route_helpers import get_active_variants
 
 comparison_bp = Blueprint("comparison", __name__)
 
@@ -20,12 +21,7 @@ def compare_index():
     if variant_id:
         return redirect(url_for("comparison.compare_variant", variant_id=variant_id))
 
-    variants = (
-        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
-        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
-        .order_by(Product.name.asc())
-        .all()
-    )
+    variants = get_active_variants()
     if variants:
         return redirect(url_for("comparison.compare_variant", variant_id=variants[0].id))
     return render_template("prices/price_comparison.html", comparison=None, all_variants=[])
@@ -39,12 +35,7 @@ def compare_variant(variant_id: int):
     if not comparison:
         abort(404)
 
-    all_variants = (
-        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
-        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
-        .order_by(Product.name.asc(), ProductVariant.normalized_base_qty.asc())
-        .all()
-    )
+    all_variants = get_active_variants()
     is_watched = False
     if current_user.is_authenticated:
         is_watched = (

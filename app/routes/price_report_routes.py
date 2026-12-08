@@ -9,6 +9,7 @@ from app.models.product_variant import ProductVariant
 from app.models.shop import Shop
 from app.services.verification_service import cast_vote, submit_price_report
 from app.utils.date_helpers import get_price_freshness
+from app.utils.route_helpers import annotate_price_reports, get_active_variants, get_approved_shops, prefill_shop_variant_select, query_filtered_price_reports
 
 price_report_bp = Blueprint("price_report", __name__, url_prefix="/price-reports")
 
@@ -16,13 +17,7 @@ price_report_bp = Blueprint("price_report", __name__, url_prefix="/price-reports
 @price_report_bp.route("/")
 def report_list():
     status = request.args.get("status", "")
-    q = PriceReport.query.order_by(PriceReport.created_at.desc())
-    if status:
-        q = q.filter(PriceReport.status == status)
-    reports = [
-        {"report": r, "freshness": get_price_freshness(r.observed_date)}
-        for r in q.limit(60).all()
-    ]
+    reports = query_filtered_price_reports(status=status, limit=60)
     return render_template(
         "price_reports/report_list.html",
         reports=reports,
@@ -34,25 +29,9 @@ def report_list():
 @login_required
 def submit_report():
     form = PriceReportForm()
-    shops = (
-        Shop.query.filter_by(is_active=True, verification_status="approved")
-        .order_by(Shop.name.asc())
-        .all()
-    )
-    variants = (
-        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
-        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
-        .order_by(Product.name.asc(), ProductVariant.normalized_base_qty.asc())
-        .all()
-    )
-    form.shop_id.choices = [(s.id, f"{s.name} ({s.neighborhood})") for s in shops]
-    form.variant_id.choices = [(v.id, v.full_label) for v in variants]
-
-    if request.method == "GET":
-        if request.args.get("shop_id", type=int):
-            form.shop_id.data = request.args.get("shop_id", type=int)
-        if request.args.get("variant_id", type=int):
-            form.variant_id.data = request.args.get("variant_id", type=int)
+    form.shop_id.choices = [(s.id, f"{s.name} ({s.neighborhood})") for s in get_approved_shops()]
+    form.variant_id.choices = [(v.id, v.full_label) for v in get_active_variants()]
+    prefill_shop_variant_select(form)
 
     if form.validate_on_submit():
         try:
@@ -117,8 +96,5 @@ def my_reports():
         .order_by(PriceReport.created_at.desc())
         .all()
     )
-    annotated = [
-        {"report": r, "freshness": get_price_freshness(r.observed_date)}
-        for r in reports
-    ]
+    annotated = annotate_price_reports(reports)
     return render_template("price_reports/my_reports.html", reports=annotated)

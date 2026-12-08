@@ -15,6 +15,7 @@ from app.models.user import User
 from app.services.notification_service import create_notification, log_activity
 from app.services.shop_service import create_shop
 from app.utils.date_helpers import utcnow
+from app.utils.route_helpers import extract_shop_form_data
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -134,21 +135,7 @@ def shop_register():
         db.session.add(profile)
         db.session.commit()
 
-        shop = create_shop(
-            {
-                "name": form.shop_name.data,
-                "shop_type": form.shop_type.data,
-                "address_line": form.address_line.data,
-                "neighborhood": form.neighborhood.data,
-                "city": form.city.data,
-                "pincode": form.pincode.data,
-                "phone": form.phone.data,
-                "email": form.email.data,
-                "opening_hours": form.opening_hours.data,
-            },
-            owner_id=user.id,
-            auto_approve=False,
-        )
+        shop = create_shop(extract_shop_form_data(form), owner_id=user.id, auto_approve=False)
 
         # Notify admins of pending shop
         admins = User.query.filter_by(role="admin", is_active=True).all()

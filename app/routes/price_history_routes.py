@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file
 
-from app.models.shop import Shop
+from app.utils.route_helpers import get_approved_shops
 from app.services.price_history_service import (
     export_price_history_csv,
     get_variant_price_history,
@@ -17,11 +17,7 @@ def product_price_history(variant_id: int):
     if not history:
         abort(404)
 
-    shops = (
-        Shop.query.filter_by(is_active=True, verification_status="approved")
-        .order_by(Shop.name.asc())
-        .all()
-    )
+    shops = get_approved_shops()
     return render_template(
         "price_history/product_price_history.html",
         history=history,

@@ -11,8 +11,23 @@ from app.services.price_service import upsert_shop_price
 from app.utils.date_helpers import get_price_freshness
 from app.utils.decorators import shop_owner_required
 from app.utils.permissions import can_update_shop_price, get_user_managed_shops
+from app.utils.route_helpers import get_active_variants, get_approved_shops, prefill_shop_variant_select
 
 price_bp = Blueprint("price", __name__, url_prefix="/prices")
+
+
+def _apply_verified_price_form(form, shop_id: int, variant_id: int):
+    return upsert_shop_price(
+        shop_id=shop_id,
+        variant_id=variant_id,
+        price=form.current_price.data,
+        updated_by_id=current_user.id,
+        in_stock=form.in_stock.data,
+        price_source="shop_owner",
+        verification_status="verified",
+        note=form.notes.data,
+        currency=form.currency.data,
+    )
 
 
 @price_bp.route("/")
@@ -45,11 +60,7 @@ def price_list():
             continue
         rows.append({"listing": sp, "freshness": fresh})
 
-    shops = (
-        Shop.query.filter_by(is_active=True, verification_status="approved")
-        .order_by(Shop.name.asc())
-        .all()
-    )
+    shops = get_approved_shops()
     return render_template(
         "prices/price_list.html",
         rows=rows,
@@ -70,36 +81,15 @@ def add_price():
         return redirect(url_for("shop.add_shop"))
 
     form.shop_id.choices = [(s.id, f"{s.name} ({s.neighborhood})") for s in managed_shops]
-    variants = (
-        ProductVariant.query.join(Product, Product.id == ProductVariant.product_id)
-        .filter(ProductVariant.is_active.is_(True), Product.is_active.is_(True))
-        .order_by(Product.name.asc(), ProductVariant.normalized_base_qty.asc())
-        .all()
-    )
-    form.variant_id.choices = [(v.id, v.full_label) for v in variants]
-
-    if request.method == "GET":
-        if request.args.get("shop_id", type=int):
-            form.shop_id.data = request.args.get("shop_id", type=int)
-        if request.args.get("variant_id", type=int):
-            form.variant_id.data = request.args.get("variant_id", type=int)
+    form.variant_id.choices = [(v.id, v.full_label) for v in get_active_variants()]
+    prefill_shop_variant_select(form)
 
     if form.validate_on_submit():
         shop = db.get_or_404(Shop, form.shop_id.data)
         if not can_update_shop_price(current_user, shop):
             abort(403)
         try:
-            listing = upsert_shop_price(
-                shop_id=form.shop_id.data,
-                variant_id=form.variant_id.data,
-                price=form.current_price.data,
-                updated_by_id=current_user.id,
-                in_stock=form.in_stock.data,
-                price_source="shop_owner",
-                verification_status="verified",
-                note=form.notes.data,
-                currency=form.currency.data,
-            )
+            listing = _apply_verified_price_form(form, form.shop_id.data, form.variant_id.data)
             flash(
                 f"Saved verified price for {listing.variant.full_label} at {shop.name}.",
                 "success",
@@ -125,17 +115,7 @@ def update_price(listing_id: int):
 
     if form.validate_on_submit():
         try:
-            upsert_shop_price(
-                shop_id=listing.shop_id,
-                variant_id=listing.variant_id,
-                price=form.current_price.data,
-                updated_by_id=current_user.id,
-                in_stock=form.in_stock.data,
-                price_source="shop_owner",
-                verification_status="verified",
-                note=form.notes.data,
-                currency=form.currency.data,
-            )
+            _apply_verified_price_form(form, listing.shop_id, listing.variant_id)
             flash("Listing price updated and recorded in price history.", "success")
             return redirect(url_for("shop.shop_products", shop_id=listing.shop_id))
         except ValueError as exc:

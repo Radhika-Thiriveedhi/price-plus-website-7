@@ -14,6 +14,7 @@ from app.services.product_service import (
 )
 from app.services.shop_service import list_shops
 from app.utils.decorators import shop_owner_required
+from app.utils.route_helpers import build_product_cards
 from app.utils.validators import sanitize_search_query, save_uploaded_file
 
 product_bp = Blueprint("product", __name__, url_prefix="/products")
@@ -70,13 +71,7 @@ def search_results():
     shops = list_shops(query=query or area)
     categories = get_all_active_categories()
 
-    product_cards = [
-        {
-            "product": p,
-            "variants": get_product_variant_summaries(p),
-        }
-        for p in products
-    ]
+    product_cards = build_product_cards(products)
     return render_template(
         "products/search_results.html",
         query=query,
