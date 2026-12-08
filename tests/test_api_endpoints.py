@@ -9,3 +9,11 @@ def test_home_health_and_stats_api(client, sample_world):
     payload = res.get_json()
     assert payload["status"] == "ok"
     assert payload["metrics"]["total_shops"] >= 3
+
+
+def test_products_list_json_api(client, sample_world):
+    res = client.get("/products/api/list?q=Masoori")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["count"] == 1
+    assert data["products"][0]["brand"] == "Royal Harvest"
