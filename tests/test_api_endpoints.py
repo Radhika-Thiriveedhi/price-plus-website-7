@@ -48,3 +48,17 @@ def test_comparison_summary_json_api(client, sample_world):
     assert data["lowest_price"] == 60.0
     assert data["max_savings"] == 5.0
     assert client.get("/compare/999999/api").status_code == 404
+
+
+def test_price_reports_json_api(client, sample_world):
+    from app.services.verification_service import submit_price_report
+
+    submit_price_report(
+        sample_world["shop_a"].id,
+        sample_world["var_1kg"].id,
+        sample_world["cust1"].id,
+        59.0,
+    )
+    res = client.get("/price-reports/api/list?status=pending")
+    assert res.status_code == 200
+    assert res.get_json()["count"] >= 1
