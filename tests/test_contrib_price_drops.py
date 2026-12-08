@@ -36,3 +36,10 @@ def test_multi_shop_price_drop_ranking(sample_world):
     drops = get_recent_price_drops(days=7, limit=10)
     assert drops[0]["shop"] == sample_world["shop_b"].name
     assert drops[0]["change_percent"] == -25.0
+
+
+def test_price_increase_excluded_from_recent_drops(sample_world):
+    v = sample_world["var_500g"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 30.0, sample_world["owner"].id)
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 35.0, sample_world["owner"].id)
+    assert get_recent_price_drops(days=7, limit=10) == []
