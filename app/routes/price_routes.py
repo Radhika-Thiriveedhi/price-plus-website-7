@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -122,3 +122,38 @@ def update_price(listing_id: int):
             flash(str(exc), "danger")
 
     return render_template("prices/update_price.html", form=form, listing=listing)
+
+
+
+@price_bp.route("/api/list")
+def api_price_list():
+    shop_id = request.args.get("shop_id", type=int)
+    fresh_filter = request.args.get("freshness", "")
+    q = (
+        ShopProduct.query.join(Shop, Shop.id == ShopProduct.shop_id)
+        .filter(
+            ShopProduct.is_active.is_(True),
+            Shop.is_active.is_(True),
+            Shop.verification_status == "approved",
+        )
+        .order_by(ShopProduct.last_updated_at.desc())
+    )
+    if shop_id:
+        q = q.filter(ShopProduct.shop_id == shop_id)
+    rows = []
+    for sp in q.all():
+        fresh = get_price_freshness(sp.last_updated_at)
+        if fresh_filter and fresh["tier"] != fresh_filter:
+            continue
+        rows.append(
+            {
+                "id": sp.id,
+                "shop": sp.shop.name,
+                "variant": sp.variant.full_label,
+                "price": sp.current_price,
+                "currency": sp.currency,
+                "in_stock": sp.in_stock,
+                "freshness_tier": fresh["tier"],
+            }
+        )
+    return jsonify({"count": len(rows), "listings": rows})
