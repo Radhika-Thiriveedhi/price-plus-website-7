@@ -57,3 +57,14 @@ def sort_shops_by_distance(shops: list, origin_lat: float, origin_lon: float) ->
             enriched.append((dist, shop))
     enriched.sort(key=lambda pair: pair[0])
     return [{"shop": s, "distance_km": d} for d, s in enriched]
+
+
+
+def validate_shop_phone(phone: str) -> bool:
+    """Ensure contact phone contains between 7 and 15 digits."""
+    digits = "".join(ch for ch in (phone or "") if ch.isdigit())
+    return 7 <= len(digits) <= 15
+
+
+def normalize_neighborhood(name: str) -> str:
+    return " ".join((name or "").strip().split()).title()[:120]
