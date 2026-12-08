@@ -53,6 +53,35 @@ def login():
     return render_template("auth/login.html", form=form)
 
 
+def _create_registered_user(form, role: str, default_neighborhood: str = None):
+    if User.query.filter(User.email.ilike(form.email.data.strip())).first():
+        flash("An account with this email already exists.", "warning")
+        return None
+    if User.query.filter(User.username.ilike(form.username.data.strip())).first():
+        flash("That username is already taken.", "warning")
+        return None
+
+    user = User(
+        full_name=form.full_name.data.strip(),
+        username=form.username.data.strip().lower(),
+        email=form.email.data.strip().lower(),
+        phone=(form.phone.data or "").strip() or None,
+        role=role,
+    )
+    user.set_password(form.password.data)
+    db.session.add(user)
+    db.session.flush()
+
+    profile = CustomerProfile(
+        user_id=user.id,
+        neighborhood=(form.neighborhood.data or "").strip() or default_neighborhood,
+        city=(form.city.data or "").strip() or "Bengaluru",
+        pincode=(form.pincode.data.strip() if hasattr(form, "pincode") and form.pincode.data else None),
+    )
+    db.session.add(profile)
+    return user
+
+
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -60,30 +89,9 @@ def register():
 
     form = RegisterForm()
     if form.validate_on_submit():
-        if User.query.filter(User.email.ilike(form.email.data.strip())).first():
-            flash("An account with this email already exists.", "warning")
+        user = _create_registered_user(form, "customer", default_neighborhood="Indiranagar")
+        if user is None:
             return render_template("auth/register.html", form=form)
-        if User.query.filter(User.username.ilike(form.username.data.strip())).first():
-            flash("That username is already taken. Please pick another.", "warning")
-            return render_template("auth/register.html", form=form)
-
-        user = User(
-            full_name=form.full_name.data.strip(),
-            username=form.username.data.strip().lower(),
-            email=form.email.data.strip().lower(),
-            phone=(form.phone.data or "").strip() or None,
-            role="customer",
-        )
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.flush()
-
-        profile = CustomerProfile(
-            user_id=user.id,
-            neighborhood=(form.neighborhood.data or "").strip() or "Indiranagar",
-            city=(form.city.data or "").strip() or "Bengaluru",
-        )
-        db.session.add(profile)
         create_notification(
             user_id=user.id,
             title="Welcome to PricePulse",
@@ -108,31 +116,9 @@ def shop_register():
 
     form = ShopRegisterForm()
     if form.validate_on_submit():
-        if User.query.filter(User.email.ilike(form.email.data.strip())).first():
-            flash("An account with this email already exists.", "warning")
+        user = _create_registered_user(form, "shop_owner")
+        if user is None:
             return render_template("auth/shop_register.html", form=form)
-        if User.query.filter(User.username.ilike(form.username.data.strip())).first():
-            flash("That username is already taken.", "warning")
-            return render_template("auth/shop_register.html", form=form)
-
-        user = User(
-            full_name=form.full_name.data.strip(),
-            username=form.username.data.strip().lower(),
-            email=form.email.data.strip().lower(),
-            phone=form.phone.data.strip(),
-            role="shop_owner",
-        )
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.flush()
-
-        profile = CustomerProfile(
-            user_id=user.id,
-            neighborhood=form.neighborhood.data.strip(),
-            city=form.city.data.strip(),
-            pincode=form.pincode.data.strip(),
-        )
-        db.session.add(profile)
         db.session.commit()
 
         shop = create_shop(extract_shop_form_data(form), owner_id=user.id, auto_approve=False)
