@@ -23,3 +23,16 @@ def test_recent_drops_json_api(client, sample_world):
     res = client.get("/price-history/api/recent-drops?days=30")
     assert res.status_code == 200
     assert res.get_json()["count"] >= 1
+
+
+def test_multi_shop_price_drop_ranking(sample_world):
+    now = utcnow()
+    v = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 100.0, sample_world["owner"].id, last_updated_at=now - timedelta(days=2))
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 90.0, sample_world["owner"].id, last_updated_at=now)
+    upsert_shop_price(sample_world["shop_b"].id, v.id, 100.0, sample_world["owner"].id, last_updated_at=now - timedelta(days=2))
+    upsert_shop_price(sample_world["shop_b"].id, v.id, 75.0, sample_world["owner"].id, last_updated_at=now)
+
+    drops = get_recent_price_drops(days=7, limit=10)
+    assert drops[0]["shop"] == sample_world["shop_b"].name
+    assert drops[0]["change_percent"] == -25.0
