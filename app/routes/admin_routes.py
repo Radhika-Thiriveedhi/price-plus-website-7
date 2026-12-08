@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -219,3 +219,20 @@ def decide_report(report_id: int):
 def activity_logs():
     logs = ActivityLog.query.order_by(ActivityLog.created_at.desc()).limit(150).all()
     return render_template("admin/activity_logs.html", logs=logs)
+
+
+
+@admin_bp.route("/api/overview")
+@admin_required
+def api_admin_overview():
+    from app.services.report_service import get_platform_overview_metrics
+
+    return jsonify(
+        {
+            "metrics": get_platform_overview_metrics(),
+            "pending_shops": Shop.query.filter_by(verification_status="pending").count(),
+            "open_reports": PriceReport.query.filter(
+                PriceReport.status.in_(["pending", "confirmed", "flagged"])
+            ).count(),
+        }
+    )
