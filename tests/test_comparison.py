@@ -90,3 +90,16 @@ def test_comparison_sort_modes_and_area_filter(client, sample_world):
     filtered = get_variant_comparison(v.id, area_filter=sample_world["shop_a"].neighborhood)
     assert len(filtered["eligible_rows"]) == 1
     assert filtered["eligible_rows"][0]["shop"].id == sample_world["shop_a"].id
+
+
+
+def test_comparison_page_and_csv_export(client, sample_world):
+    v = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 65.0, sample_world["owner"].id)
+    res = client.get(f"/compare/{v.id}")
+    assert res.status_code == 200
+    assert b"Sona Masoori Rice" in res.data
+
+    csv_res = client.get(f"/compare/{v.id}/export")
+    assert csv_res.status_code == 200
+    assert b"Exact Variant" in csv_res.data
