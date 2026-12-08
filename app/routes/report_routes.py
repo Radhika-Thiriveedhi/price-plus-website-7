@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, render_template, send_file
+from flask import Blueprint, current_app, jsonify, render_template, send_file
 
 from app.services.report_service import (
     export_shop_performance_csv,
@@ -49,3 +49,23 @@ def export_shop_performance():
 def product_trends():
     trends = get_product_trends_data()
     return render_template("reports/product_trends.html", trends=trends)
+
+
+
+@report_bp.route("/api/summary")
+def reports_summary_api():
+    return jsonify(
+        {
+            "metrics": get_platform_overview_metrics(),
+            "categories": get_category_distribution(),
+            "top_spreads": [
+                {
+                    "variant": r["variant"].full_label,
+                    "spread": r["spread"],
+                    "spread_pct": r["spread_pct"],
+                    "lowest_shop": r["lowest_shop"],
+                }
+                for r in get_price_analysis_data()[:10]
+            ],
+        }
+    )
