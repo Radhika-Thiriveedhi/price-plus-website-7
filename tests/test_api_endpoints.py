@@ -36,3 +36,15 @@ def test_prices_list_json_api(client, sample_world):
     res = client.get("/prices/api/list?freshness=recent")
     assert res.status_code == 200
     assert res.get_json()["count"] >= 1
+
+
+def test_comparison_summary_json_api(client, sample_world):
+    v = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 65.0, sample_world["owner"].id)
+    upsert_shop_price(sample_world["shop_b"].id, v.id, 60.0, sample_world["owner"].id)
+    res = client.get(f"/compare/{v.id}/api")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["lowest_price"] == 60.0
+    assert data["max_savings"] == 5.0
+    assert client.get("/compare/999999/api").status_code == 404
