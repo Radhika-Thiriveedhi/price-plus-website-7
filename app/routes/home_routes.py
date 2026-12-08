@@ -19,6 +19,7 @@ from app.services.comparison_service import get_cheapest_deals
 from app.services.product_service import get_all_active_categories
 from app.services.report_service import get_platform_overview_metrics
 from app.utils.date_helpers import get_price_freshness
+from app.utils.validators import resolve_safe_file
 
 home_bp = Blueprint("home", __name__)
 
@@ -94,9 +95,10 @@ def media_file(folder: str, filename: str):
     if folder not in ALLOWED_MEDIA_FOLDERS:
         abort(404)
     directory = os.path.join(current_app.config["UPLOAD_ROOT"], folder)
-    if not os.path.isfile(os.path.join(directory, filename)):
+    safe_target = resolve_safe_file(directory, filename)
+    if not safe_target:
         abort(404)
-    return send_from_directory(directory, filename)
+    return send_from_directory(os.path.realpath(directory), os.path.relpath(safe_target, os.path.realpath(directory)))
 
 
 @home_bp.route("/health")
