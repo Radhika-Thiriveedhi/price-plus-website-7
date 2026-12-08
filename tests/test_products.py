@@ -71,3 +71,22 @@ def test_add_second_variant_and_edit_product(client, sample_world):
     )
     assert edit_p.status_code == 200
     assert b"Sona Masoori Steam Rice" in edit_p.data
+
+
+
+def test_ml_to_litre_variant_normalization(sample_world):
+    from app.services.product_service import add_variant_to_product
+
+    variant = add_variant_to_product(
+        sample_world["product"],
+        {
+            "variant_name": "250 ml Bottle",
+            "quantity_value": 250.0,
+            "unit": "ml",
+            "packaging_type": "Bottle",
+            "mrp": 30.0,
+        },
+        user_id=sample_world["owner"].id,
+    )
+    assert variant.base_unit == "L"
+    assert variant.normalized_base_qty == 0.25
