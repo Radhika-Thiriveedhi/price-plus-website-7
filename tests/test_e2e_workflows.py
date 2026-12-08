@@ -1,4 +1,4 @@
-"""End-to-end user workflow tests spanning registration through notifications."""
+"""End-to-end user workflow tests spanning registration, watchlists, and alerts."""
 from app.models.notification import Notification
 from app.models.price_report import PriceReport
 from app.models.shop import Shop
