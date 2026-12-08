@@ -145,3 +145,28 @@ def export_price_history_csv(variant_id: int, export_root: str):
                 ]
             )
     return filepath, filename
+
+
+
+def get_shop_price_volatility(variant_id: int) -> list:
+    """Return min, max, and net movement span per shop for a variant."""
+    data = get_variant_price_history(variant_id, days=365)
+    if not data:
+        return []
+    summary = []
+    for series in data["series"]:
+        prices = [pt["price"] for pt in series["points"]]
+        if not prices:
+            continue
+        summary.append(
+            {
+                "shop_id": series["shop_id"],
+                "shop_name": series["shop_name"],
+                "min_price": min(prices),
+                "max_price": max(prices),
+                "swing": round(max(prices) - min(prices), 2),
+                "observations": len(prices),
+            }
+        )
+    summary.sort(key=lambda item: (-item["swing"], item["shop_name"]))
+    return summary
