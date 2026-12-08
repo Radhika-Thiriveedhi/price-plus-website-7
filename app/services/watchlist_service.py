@@ -72,3 +72,9 @@ def get_user_watchlist_with_prices(user_id: int) -> list:
             }
         )
     return enriched
+
+
+
+def get_triggered_watchlist_alerts(user_id: int) -> list:
+    """Return enriched watchlist entries currently below the customer's target price."""
+    return [item for item in get_user_watchlist_with_prices(user_id) if item["below_target"]]
