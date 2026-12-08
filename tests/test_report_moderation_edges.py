@@ -20,3 +20,13 @@ def test_voter_can_flip_confirm_to_flag_and_finalized_blocks_votes(sample_world)
     review_price_report(rep.id, sample_world["admin"].id, "expired", reason="Old receipt")
     with pytest.raises(ValueError):
         cast_vote(rep.id, sample_world["cust2"].id, "confirm")
+
+
+def test_approved_report_without_overwrite_keeps_official_price(sample_world):
+    upsert_shop_price(sample_world["shop_a"].id, sample_world["var_1kg"].id, 66.0, sample_world["owner"].id)
+    rep = submit_price_report(sample_world["shop_a"].id, sample_world["var_1kg"].id, sample_world["cust1"].id, 60.0)
+    review_price_report(rep.id, sample_world["admin"].id, "approved", apply_to_shop_price=False)
+
+    sp = ShopProduct.query.filter_by(shop_id=sample_world["shop_a"].id, variant_id=sample_world["var_1kg"].id).first()
+    assert sp.current_price == 66.0
+    assert db.session.get(PriceReport, rep.id).status == "approved"
