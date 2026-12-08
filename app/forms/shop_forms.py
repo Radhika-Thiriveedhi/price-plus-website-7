@@ -24,7 +24,7 @@ class ShopForm(FlaskForm):
     latitude = FloatField("Latitude (Optional)", validators=[Optional()])
     longitude = FloatField("Longitude (Optional)", validators=[Optional()])
     document = FileField(
-        "Shop Registration / License Proof (Optional)",
+        "Shop Registration / Accreditation Proof (Optional)",
         validators=[Optional(), FileAllowed(["png", "jpg", "jpeg", "pdf", "webp"], "Image or PDF only.")],
     )
     submit = SubmitField("Save Shop Details")
