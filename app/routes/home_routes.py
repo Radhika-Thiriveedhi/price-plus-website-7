@@ -104,3 +104,10 @@ def media_file(folder: str, filename: str):
 @home_bp.route("/health")
 def health():
     return jsonify({"status": "ok", "application": "PricePulse"})
+
+
+
+@home_bp.route("/api/stats")
+def api_stats():
+    metrics = get_platform_overview_metrics()
+    return jsonify({"status": "ok", "metrics": metrics})
