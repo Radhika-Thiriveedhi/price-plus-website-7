@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
           copyBtn.textContent = orig;
         }, 1800);
       } catch (_err) {
+        // Fallback prompt for browsers without Clipboard API
         window.prompt("Copy price summary:", summary);
       }
     });
