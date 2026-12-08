@@ -88,3 +88,32 @@ def test_duplicate_registration_and_inactive_user_blocked(client, sample_world):
     db.session.commit()
     res = login_as(client, "cust1@example.com")
     assert b"deactivated" in res.data
+
+
+
+def test_forgot_password_and_open_redirect_guard(client, sample_world):
+    from extensions import db
+
+    cust2 = sample_world["cust2"]
+    cust2.email = "cust2@example.com"
+    db.session.commit()
+
+    reset_res = client.post(
+        "/forgot-password",
+        data={
+            "email": "cust2@example.com",
+            "new_password": "newsecret99",
+            "confirm_password": "newsecret99",
+        },
+        follow_redirects=True,
+    )
+    assert reset_res.status_code == 200
+    assert b"Password updated" in reset_res.data
+
+    login_res = client.post(
+        "/login?next=https://evil.example.com/phish",
+        data={"identifier": "cust2@example.com", "password": "newsecret99"},
+        follow_redirects=False,
+    )
+    assert login_res.status_code == 302
+    assert "evil.example.com" not in login_res.headers.get("Location", "")
