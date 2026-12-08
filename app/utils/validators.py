@@ -84,3 +84,11 @@ def validate_pincode(pincode: str) -> bool:
 def normalize_sku(sku: str):
     clean = "".join(ch for ch in (sku or "").strip().upper() if ch.isalnum() or ch in ("-", "_"))
     return clean[:64] or None
+
+
+
+def build_export_filename(prefix: str, item_id: int, ext: str = "csv") -> str:
+    """Build sanitized download filename for comparison and history exports."""
+    clean_prefix = secure_filename(prefix or "export") or "export"
+    clean_ext = "".join(ch for ch in (ext or "csv").lower() if ch.isalnum()) or "csv"
+    return f"{clean_prefix}_{int(item_id)}.{clean_ext}"
