@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_filter_macros.html" import render_freshness_select %}
 {% block title %}{{ shop.name }} Inventory | PricePulse{% endblock %}
 
 {% block content %}
@@ -18,17 +19,8 @@
       <div class="col-md-6">
         <input type="text" id="shopInventorySearch" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Filter by product name, brand, or variant...">
       </div>
-      <div class="col-md-4">
-        <select name="freshness" class="form-select form-select-sm">
-          <option value="">All Freshness Tiers</option>
-          <option value="recent" {% if freshness_filter == 'recent' %}selected{% endif %}>Recent (0–3 days)</option>
-          <option value="needs_confirmation" {% if freshness_filter == 'needs_confirmation' %}selected{% endif %}>Needs confirmation (4–7 days)</option>
-          <option value="stale" {% if freshness_filter == 'stale' %}selected{% endif %}>Stale (&gt;7 days)</option>
-        </select>
-      </div>
-      <div class="col-md-2 d-grid">
-        <button type="submit" class="btn btn-sm btn-primary">Filter</button>
-      </div>
+      <div class="col-md-4">{{ render_freshness_select(freshness_filter, "All Freshness Tiers") }}</div>
+      <div class="col-md-2 d-grid"><button type="submit" class="btn btn-sm btn-primary">Filter</button></div>
     </div>
   </form>
 
