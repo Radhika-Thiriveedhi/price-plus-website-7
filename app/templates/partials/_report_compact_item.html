@@ -1,0 +1,10 @@
+<div class="d-flex justify-content-between align-items-start gap-2">
+  <div>
+    <a href="{{ url_for('price_report.report_details', report_id=rep.id) }}" class="fw-semibold small">{{ rep.variant.full_label }}</a>
+    <div class="small" style="color: var(--pp-ink-soft);">{{ rep.shop.name }} &bull; {{ item.freshness.age_label }}</div>
+  </div>
+  <div class="text-end">
+    <div class="fw-bold price-num">{{ rep.reported_price | currency(rep.currency) }}</div>
+    <span class="pp-badge badge-status-{{ rep.status }}">{{ rep.status|title }}</span>
+  </div>
+</div>
