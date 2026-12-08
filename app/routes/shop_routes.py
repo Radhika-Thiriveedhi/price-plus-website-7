@@ -80,7 +80,7 @@ def add_shop():
 
 @shop_bp.route("/<int:shop_id>")
 def shop_details(shop_id: int):
-    shop = Shop.query.get_or_404(shop_id)
+    shop = db.get_or_404(Shop, shop_id)
     if (
         shop.verification_status != "approved"
         and not can_manage_shop(current_user, shop)
@@ -110,7 +110,7 @@ def shop_details(shop_id: int):
 @shop_bp.route("/<int:shop_id>/edit", methods=["GET", "POST"])
 @shop_owner_required
 def edit_shop(shop_id: int):
-    shop = Shop.query.get_or_404(shop_id)
+    shop = db.get_or_404(Shop, shop_id)
     if not can_manage_shop(current_user, shop):
         abort(403)
 
@@ -144,7 +144,7 @@ def edit_shop(shop_id: int):
 
 @shop_bp.route("/<int:shop_id>/products")
 def shop_products(shop_id: int):
-    shop = Shop.query.get_or_404(shop_id)
+    shop = db.get_or_404(Shop, shop_id)
     search = request.args.get("q", "")
     freshness_filter = request.args.get("freshness", "")
     inventory = get_shop_inventory(

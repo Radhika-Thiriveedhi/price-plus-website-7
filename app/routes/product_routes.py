@@ -124,7 +124,7 @@ def add_product():
 @product_bp.route("/<int:product_id>/edit", methods=["GET", "POST"])
 @shop_owner_required
 def edit_product(product_id: int):
-    product = Product.query.get_or_404(product_id)
+    product = db.get_or_404(Product, product_id)
     form = ProductForm(obj=product)
     categories = get_all_active_categories()
     form.category_id.choices = [(c.id, c.name) for c in categories]
@@ -155,7 +155,7 @@ def edit_product(product_id: int):
 @product_bp.route("/<int:product_id>/variants/add", methods=["POST"])
 @shop_owner_required
 def add_variant(product_id: int):
-    product = Product.query.get_or_404(product_id)
+    product = db.get_or_404(Product, product_id)
     form = ProductVariantForm()
     if form.validate_on_submit():
         variant = add_variant_to_product(
@@ -178,7 +178,7 @@ def add_variant(product_id: int):
 
 @product_bp.route("/<int:product_id>")
 def product_details(product_id: int):
-    product = Product.query.get_or_404(product_id)
+    product = db.get_or_404(Product, product_id)
     variant_summaries = get_product_variant_summaries(product)
     variant_form = ProductVariantForm()
     return render_template(

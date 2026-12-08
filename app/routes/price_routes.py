@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from extensions import db
 from app.forms.price_forms import ShopPriceForm
 from app.models.product import Product
 from app.models.product_variant import ProductVariant
@@ -84,7 +85,7 @@ def add_price():
             form.variant_id.data = request.args.get("variant_id", type=int)
 
     if form.validate_on_submit():
-        shop = Shop.query.get_or_404(form.shop_id.data)
+        shop = db.get_or_404(Shop, form.shop_id.data)
         if not can_update_shop_price(current_user, shop):
             abort(403)
         try:
@@ -113,7 +114,7 @@ def add_price():
 @price_bp.route("/update/<int:listing_id>", methods=["GET", "POST"])
 @shop_owner_required
 def update_price(listing_id: int):
-    listing = ShopProduct.query.get_or_404(listing_id)
+    listing = db.get_or_404(ShopProduct, listing_id)
     if not can_update_shop_price(current_user, listing.shop):
         abort(403)
 

@@ -13,7 +13,7 @@ shop_product_bp = Blueprint("shop_product", __name__, url_prefix="/shop-products
 @shop_product_bp.route("/<int:listing_id>/toggle-stock", methods=["POST"])
 @shop_owner_required
 def toggle_stock(listing_id: int):
-    listing = ShopProduct.query.get_or_404(listing_id)
+    listing = db.get_or_404(ShopProduct, listing_id)
     if not can_update_shop_price(current_user, listing.shop):
         abort(403)
     listing.in_stock = not listing.in_stock
@@ -26,7 +26,7 @@ def toggle_stock(listing_id: int):
 @shop_product_bp.route("/<int:listing_id>/quick-price", methods=["POST"])
 @shop_owner_required
 def quick_price_update(listing_id: int):
-    listing = ShopProduct.query.get_or_404(listing_id)
+    listing = db.get_or_404(ShopProduct, listing_id)
     if not can_update_shop_price(current_user, listing.shop):
         abort(403)
     new_price = request.form.get("price")
@@ -51,7 +51,7 @@ def quick_price_update(listing_id: int):
 @shop_product_bp.route("/<int:listing_id>/delete", methods=["POST"])
 @shop_owner_required
 def deactivate_listing(listing_id: int):
-    listing = ShopProduct.query.get_or_404(listing_id)
+    listing = db.get_or_404(ShopProduct, listing_id)
     if not can_update_shop_price(current_user, listing.shop):
         abort(403)
     listing.is_active = False
