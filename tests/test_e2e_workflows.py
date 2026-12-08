@@ -17,7 +17,7 @@ def test_e2e_shopper_discover_watch_and_alert_workflow(client, sample_world):
             "full_name": "E2E Shopper",
             "username": "e2e_shopper",
             "email": "e2e@example.com",
-            "neighborhood": "Indiranagar",
+            "neighborhood": "Koramangala",
             "city": "Bengaluru",
             "password": "password123",
             "confirm_password": "password123",
