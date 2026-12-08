@@ -72,3 +72,21 @@ def test_community_report_does_not_overwrite_verified_price(client, sample_world
     assert comp["lowest_row"]["price"] == 65.0
     assert len(comp["community_reports"]) == 1
     assert comp["community_reports"][0]["report"].reported_price == 55.0
+
+
+
+def test_comparison_sort_modes_and_area_filter(client, sample_world):
+    owner = sample_world["owner"]
+    v = sample_world["var_1kg"]
+    upsert_shop_price(sample_world["shop_a"].id, v.id, 66.0, owner.id)
+    upsert_shop_price(sample_world["shop_b"].id, v.id, 61.0, owner.id)
+    upsert_shop_price(sample_world["shop_c"].id, v.id, 72.0, owner.id)
+
+    desc = get_variant_comparison(v.id, sort_by="price_desc")
+    assert desc["eligible_rows"][0]["price"] == 72.0
+    assert desc["eligible_rows"][-1]["price"] == 61.0
+    assert desc["max_savings"] == 11.0
+
+    filtered = get_variant_comparison(v.id, area_filter=sample_world["shop_a"].neighborhood)
+    assert len(filtered["eligible_rows"]) == 1
+    assert filtered["eligible_rows"][0]["shop"].id == sample_world["shop_a"].id
