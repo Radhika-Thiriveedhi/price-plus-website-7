@@ -1,12 +1,13 @@
 from datetime import datetime, timezone
 from extensions import db
+from app.models.mixins import VariantLinkMixin
 
 
 def _utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class Watchlist(db.Model):
+class Watchlist(VariantLinkMixin, db.Model):
     """Customer-followed product variants with optional target price alert."""
 
     __tablename__ = "watchlists"
@@ -14,15 +15,8 @@ class Watchlist(db.Model):
         db.UniqueConstraint("user_id", "variant_id", name="uq_watchlist_user_variant"),
     )
 
-    id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(
         db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
-    )
-    variant_id = db.Column(
-        db.Integer,
-        db.ForeignKey("product_variants.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
     )
     target_price = db.Column(db.Float, nullable=True)
     notify_on_drop = db.Column(db.Boolean, nullable=False, default=True)
