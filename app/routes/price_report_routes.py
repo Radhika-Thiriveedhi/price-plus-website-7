@@ -1,6 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+from extensions import db
 from app.forms.price_report_forms import PriceReportForm
 from app.models.price_report import PriceReport
 from app.models.product import Product
@@ -77,7 +78,7 @@ def submit_report():
 
 @price_report_bp.route("/<int:report_id>")
 def report_details(report_id: int):
-    report = PriceReport.query.get_or_404(report_id)
+    report = db.get_or_404(PriceReport, report_id)
     freshness = get_price_freshness(report.observed_date)
     user_vote = (
         report.user_vote(current_user.id) if current_user.is_authenticated else None
