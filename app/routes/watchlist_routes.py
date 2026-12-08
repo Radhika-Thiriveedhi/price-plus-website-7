@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.models.product import Product
@@ -76,3 +76,25 @@ def remove_item(watchlist_id: int):
     else:
         flash("Watchlist item not found.", "warning")
     return redirect(url_for("watchlist.index"))
+
+
+
+@watchlist_bp.route("/api/list")
+@login_required
+def api_watchlist_list():
+    items = get_user_watchlist_with_prices(current_user.id)
+    return jsonify(
+        {
+            "count": len(items),
+            "items": [
+                {
+                    "id": it["watchlist"].id,
+                    "variant": it["variant"].full_label,
+                    "target_price": it["watchlist"].target_price,
+                    "lowest_price": it["lowest"]["price"] if it["lowest"] else None,
+                    "below_target": it["below_target"],
+                }
+                for it in items
+            ],
+        }
+    )
