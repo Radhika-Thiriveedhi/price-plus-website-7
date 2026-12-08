@@ -104,3 +104,16 @@ def format_relative_time(dt: datetime) -> str:
     if days < 30:
         return f"{days}d ago"
     return dt.strftime("%d %b %Y")
+
+
+
+def summarize_freshness_tiers(timestamps: list, now=None) -> dict:
+    """Count listings across recent, needs_confirmation, and stale buckets."""
+    summary = {"recent": 0, "needs_confirmation": 0, "stale": 0, "total": 0}
+    for ts in timestamps:
+        if ts is None:
+            continue
+        tier = get_price_freshness(ts, now)["tier"]
+        summary[tier] = summary.get(tier, 0) + 1
+        summary["total"] += 1
+    return summary
