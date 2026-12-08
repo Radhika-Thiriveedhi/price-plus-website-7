@@ -9,3 +9,8 @@ PricePulse follows a three-layer Flask application structure separating HTTP del
 - `app/services/` — Pure domain workflows for pricing, variant comparison, verification queue, price history, watchlists, notifications, and CSV exports.
 - `app/routes/` — Sixteen feature blueprints serving server-rendered views and diagnostic JSON endpoints.
 - `app/utils/` — Stateless currency, date freshness, permission guards, Haversine geo helpers, parsers, and upload/CSV validators.
+
+
+## Data Separation Principles
+- Official shop prices are stored in `shop_products` and versioned immutably in `price_history`.
+- Community observations live in `price_reports` with neighbor votes in `price_votes` until approved in `price_verifications`.
